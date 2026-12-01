@@ -26,7 +26,16 @@ export default function App() {
 	};
 
 	// Firebase sign-ins become Better Auth sessions; useSession() then updates.
-	useEffect(() => exchangeFirebaseSignIns(showError), []);
+	// After a failed exchange, start over from the phone number.
+	useEffect(
+		() =>
+			exchangeFirebaseSignIns((error) => {
+				setConfirmation(null);
+				setCode("");
+				showError(error);
+			}),
+		[],
+	);
 
 	if (isPending) {
 		return (

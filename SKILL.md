@@ -220,7 +220,7 @@ New apps: use Better Auth 1.7.3 or later and skip this section.
 | Node 22+ | ✅ |
 | Next.js on Vercel (Node.js runtime) | ✅ Recommended |
 | NestJS (Better Auth mounted with `@thallesp/nestjs-better-auth`) | ✅ |
-| Expo / React Native app (development build) with `@better-auth/expo`, server on Node | ✅ |
+| Expo / React Native app (development build) with `@better-auth/expo`, server on Node | ✅ Server and app bundle tested in CI; native app not run |
 | Cloud Functions / Cloud Run | ✅ |
 | Vercel Edge Runtime (`runtime = 'edge'`) | ❌ Admin SDK requires Node.js |
 | Cloudflare Workers | ❌ Admin SDK requires Node.js |
