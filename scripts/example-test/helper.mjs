@@ -304,13 +304,14 @@ function plainFields(fields) {
  *   - the response sets the Better Auth session cookie (the path PR #13 fixed),
  *   - get-session returns the user for that cookie,
  *   - `guardedPath`, when given, answers 200 with the cookie and 401 without,
- *   - Firestore holds the user, session and Firebase account documents,
- *   - sign-out ends the session and deletes its document.
+ *   - with `firestore: true` (the default), Firestore holds the user, session
+ *     and Firebase account documents,
+ *   - sign-out ends the session (and, with Firestore, deletes its document).
  * Returns the signed-in user.
  */
 export async function expectSignInFlow(
 	app,
-	{ endpoint, idToken, uid, guardedPath },
+	{ endpoint, idToken, uid, guardedPath, firestore = true },
 ) {
 	const signIn = await fetch(`${app.baseURL}${endpoint}`, {
 		method: "POST",
@@ -346,16 +347,22 @@ export async function expectSignInFlow(
 		);
 	}
 
-	assert.ok(await firestoreDoc("users", body.user.id), "no users document");
-	assert.ok(
-		await firestoreDoc("sessions", session.session.id),
-		"no sessions document",
-	);
-	const accounts = (await firestoreDocs("accounts")).filter(
-		(a) => a.providerId === "firebase" && a.accountId === uid,
-	);
-	assert.equal(accounts.length, 1, `expected one Firebase account for ${uid}`);
-	assert.equal(accounts[0].userId, body.user.id);
+	if (firestore) {
+		assert.ok(await firestoreDoc("users", body.user.id), "no users document");
+		assert.ok(
+			await firestoreDoc("sessions", session.session.id),
+			"no sessions document",
+		);
+		const accounts = (await firestoreDocs("accounts")).filter(
+			(a) => a.providerId === "firebase" && a.accountId === uid,
+		);
+		assert.equal(
+			accounts.length,
+			1,
+			`expected one Firebase account for ${uid}`,
+		);
+		assert.equal(accounts[0].userId, body.user.id);
+	}
 
 	const signOut = await fetch(`${app.baseURL}/api/auth/sign-out`, {
 		method: "POST",
@@ -372,11 +379,13 @@ export async function expectSignInFlow(
 		null,
 		"session still valid after sign-out",
 	);
-	assert.equal(
-		await firestoreDoc("sessions", session.session.id),
-		null,
-		"sessions document still there after sign-out",
-	);
+	if (firestore) {
+		assert.equal(
+			await firestoreDoc("sessions", session.session.id),
+			null,
+			"sessions document still there after sign-out",
+		);
+	}
 	return body.user;
 }
 
