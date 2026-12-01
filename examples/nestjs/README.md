@@ -31,7 +31,7 @@ Better Auth answers on `http://localhost:3000/api/auth`, and `GET /me` returns t
 
 **Against a Firebase project:** set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` from a service account key (Firebase Console → **Project settings** → **Service accounts**), and create a Firestore database in the project. With `FIREBASE_PRIVATE_KEY` empty, the Admin SDK uses Application Default Credentials instead (Cloud Run, or `gcloud auth application-default login`).
 
-**Against the emulators:** run `npx firebase-tools emulators:start --only auth,firestore --project demo-better-auth-example` (needs Java 21+), then in `.env` set `FIREBASE_PROJECT_ID=demo-better-auth-example`, empty `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` (a non-empty key makes the Admin SDK parse it), and uncomment `FIREBASE_AUTH_EMULATOR_HOST` and `FIRESTORE_EMULATOR_HOST`.
+**Against the emulators:** run `npx firebase-tools emulators:start --only auth,firestore --project demo-better-auth-example` (needs Java 21+), then in `.env` set `FIREBASE_PROJECT_ID=demo-better-auth-example`, empty `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` (a non-empty key makes the Admin SDK parse it), and uncomment `FIREBASE_AUTH_EMULATOR_HOST` and `FIRESTORE_EMULATOR_HOST`. Never set those two in production or any shared deployment: with `FIREBASE_AUTH_EMULATOR_HOST` set, the Admin SDK accepts unsigned emulator tokens, so anyone could sign in as anyone.
 
 ## Test
 
