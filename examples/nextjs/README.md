@@ -32,9 +32,9 @@ This example intentionally supports **`next build` without a `.env` file**:
 
 - **`BETTER_AUTH_SECRET`** — if unset, a fixed 32-character placeholder is used so Better Auth can initialize during the build. That placeholder is **not** safe for sessions; set a strong random `BETTER_AUTH_SECRET` whenever you run the app for real (local auth testing, CI that hits routes, staging, production).
 - **`BETTER_AUTH_URL`** — defaults to `http://localhost:3000` when unset (fine for local dev).
-- **Firebase Admin** — the plugin is only registered when `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and `FIREBASE_PRIVATE_KEY` are all set, or when `FIREBASE_PROJECT_ID` and `FIREBASE_AUTH_EMULATOR_HOST` point at the Firebase Auth emulator, so a missing private key does not crash the build.
+- **Firebase Admin** — the plugin is only registered when `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and `FIREBASE_PRIVATE_KEY` are all set, or when `FIREBASE_PROJECT_ID` and `FIREBASE_AUTH_EMULATOR_HOST` point at the Firebase Auth emulator, so a missing private key does not crash the build. Set `FIREBASE_AUTH_EMULATOR_HOST` only for local testing, never in production or any shared deployment: with it set, the Admin SDK accepts unsigned emulator tokens.
 
-For production or any shared environment, configure **all** variables above (see [Setup](#setup)) and treat the comments in `lib/auth.ts` as the source of truth for what is hardcoded vs required.
+For production or any shared environment, configure **all** variables above except `FIREBASE_AUTH_EMULATOR_HOST` (see [Setup](#setup)) and treat the comments in `lib/auth.ts` as the source of truth for what is hardcoded vs required.
 
 ## Test
 

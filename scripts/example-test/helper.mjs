@@ -83,7 +83,11 @@ async function installAndStart(name, work, removeWork, { env, readyPath }) {
 	log(`copying examples/${name} and installing ${tarball}`);
 	await cp(join(REPO_ROOT, "examples", name), app, {
 		recursive: true,
-		filter: (src) => !/[\\/](node_modules|dist)$/.test(src),
+		// Leave out build output and local env files (.env.example stays), so a
+		// developer's own configuration can't leak into the test.
+		filter: (src) =>
+			!/[\\/](node_modules|dist|\.next)$/.test(src) &&
+			!/[\\/]\.env(?!\.example$)[^\\/]*$/.test(src),
 	});
 	const manifestPath = join(app, "package.json");
 	const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
@@ -97,8 +101,17 @@ async function installAndStart(name, work, removeWork, { env, readyPath }) {
 		app,
 	);
 
+	// Build without any Firebase or Better Auth configuration, as a CI or
+	// container build would, so the test proves the app picks it up at runtime.
 	log("building the example");
-	await pnpm(["run", "build"], app);
+	const buildEnv = Object.fromEntries(
+		Object.entries(process.env).filter(
+			([key]) =>
+				!/^(FIREBASE_|FIRESTORE_|BETTER_AUTH_|NEXT_PUBLIC_)/.test(key) &&
+				key !== "GCLOUD_PROJECT",
+		),
+	);
+	await pnpm(["run", "build"], app, buildEnv);
 
 	const port = await freePort();
 	const baseURL = `http://localhost:${port}`;
@@ -148,9 +161,9 @@ async function installAndStart(name, work, removeWork, { env, readyPath }) {
 	return { baseURL, stop, output: () => output };
 }
 
-async function pnpm(args, cwd) {
+async function pnpm(args, cwd, env = process.env) {
 	try {
-		await run("pnpm", args, { cwd, maxBuffer: 64 * 1024 * 1024 });
+		await run("pnpm", args, { cwd, env, maxBuffer: 64 * 1024 * 1024 });
 	} catch (error) {
 		throw new Error(
 			`pnpm ${args.join(" ")} failed in ${cwd}\n${error.stdout ?? ""}${error.stderr ?? ""}`,
