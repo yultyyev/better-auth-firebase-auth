@@ -111,6 +111,8 @@ jobs:
   examples:
     name: Example ${{ matrix.example }}
     runs-on: ubuntu-latest
+    # Fail a hang fast instead of holding the runner for the 6-hour default.
+    timeout-minutes: 20
     needs: checks
     permissions:
       contents: read
