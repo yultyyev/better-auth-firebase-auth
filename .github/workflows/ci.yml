@@ -90,8 +90,9 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # Swap the dev dependency in place (not committed). The build always
-      # compiles against the lockfile version; this job only checks runtime
-      # behaviour of the version-detection in createOrUpdateUser.
+      # compiles against the lockfile version; this job checks the plugin's
+      # runtime behaviour on each Better Auth line: the version detection in
+      # createOrUpdateUser, and the real sign-in flows on the emulator.
       - name: Install better-auth ${{ matrix.better-auth }}
         run: pnpm add --save-dev --workspace-root "better-auth@${{ matrix.better-auth }}"
 
@@ -100,6 +101,12 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      # Signs in through every method against the Firebase Auth emulator with
+      # nothing mocked (src/*.emulator.test.ts). The Auth emulator runs on
+      # Node, so this step needs no Java.
+      - name: Test against the Firebase Auth emulator
+        run: pnpm test:emulator
 
   examples:
     name: Example ${{ matrix.example }}
