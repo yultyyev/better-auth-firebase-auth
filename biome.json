@@ -43,6 +43,12 @@
       }
     },
     {
+      "includes": ["**/examples/nestjs/**"],
+      "javascript": {
+        "parser": { "unsafeParameterDecoratorsEnabled": true }
+      }
+    },
+    {
       "includes": ["**/*.json"],
       "formatter": {
         "indentStyle": "space",

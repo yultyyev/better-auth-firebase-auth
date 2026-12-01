@@ -17,6 +17,8 @@ This is a standalone plugin for Better Auth with the following structure:
   - `*.test.ts` - Test files
 - `/examples` - Example applications demonstrating plugin usage
   - `/nextjs` - Minimal Next.js integration example
+  - `/nestjs` - NestJS backend example with Firestore; CI runs its integration test
+- `/scripts/example-test` - Shared emulator integration-test helper for the examples
 - `/dist` - Built output (generated)
 - `README.md` - Main documentation
 - `AGENTS.md` - AI assistant guidelines
@@ -172,6 +174,7 @@ All contributions must include appropriate tests. Follow these guidelines:
   - `serverSideOnly: true` and `false`
   - `useClientSideTokens: true` and `false`
   - `overrideEmailPasswordFlow: true` and `false`
+- If your change affects how an app integrates the plugin, run the example tests: `pnpm test:example nestjs` (needs Java 21+ for the Firebase emulators). CI runs them on every pull request
 
 ## Adding New Authentication Methods
 
@@ -244,7 +247,7 @@ When making changes that affect usage:
 
 ## Example Project
 
-The `/examples/nextjs` directory contains a working Next.js integration. When adding features:
+The `/examples/nextjs` directory contains a working Next.js integration, and `/examples/nestjs` a NestJS backend with Firestore whose code the README's NestJS section quotes. `/examples/nestjs/test` signs in through the running app against the Firebase emulators (`pnpm test:example nestjs`). When adding features:
 
 - Update the example if your changes affect integration
 - Ensure the example still works after your changes
