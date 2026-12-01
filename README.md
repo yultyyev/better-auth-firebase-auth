@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/yultyyev/better-auth-firebase-auth)](https://skills.sh/yultyyev/better-auth-firebase-auth)
 [![npm version](https://img.shields.io/npm/v/better-auth-firebase-auth.svg)](https://www.npmjs.com/package/better-auth-firebase-auth)
-[![CI](https://github.com/yultyyev/better-auth-firebase-auth/actions/workflows/release.yml/badge.svg)](https://github.com/yultyyev/better-auth-firebase-auth/actions)
+[![CI](https://github.com/yultyyev/better-auth-firebase-auth/actions/workflows/ci.yml/badge.svg)](https://github.com/yultyyev/better-auth-firebase-auth/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
 **Add Firebase Authentication sign-in to a [Better Auth](https://www.better-auth.com) app.** `better-auth-firebase-auth` is a Better Auth plugin for phone (SMS) codes, Google Sign-In and email/password through Firebase. Firebase checks who the user is; Better Auth owns the session, users, organizations and plugins. Setup is one server plugin, one client plugin and one call per sign-in method. It is listed on Better Auth's [community plugins](https://www.better-auth.com/docs/plugins/community-plugins) page.

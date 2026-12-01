@@ -97,7 +97,7 @@ examples/
   minimal/                      # Minimal Next.js example project
 .github/
   workflows/
-    release.yml                 # CI/CD release workflow
+    release.yml                 # Release workflow (manual: workflow_dispatch)
     ci.yml                      # CI workflow for PRs
 ```
 
@@ -222,8 +222,13 @@ Follow Conventional Commits format:
 
 ### What publishes a release
 
-`semantic-release` publishes from `feat` (minor) and `fix` (patch) commits.
-`chore`, `docs`, and `test` never publish, and never appear in the changelog.
+Nothing publishes on merge. A maintainer runs the Release workflow by hand
+(`gh workflow run release.yml -R yultyyev/better-auth-firebase-auth`), and
+`semantic-release` then publishes from the commits on `main` since the last tag:
+`feat` (minor), `fix` (patch) and `docs(readme)` (patch, because npmjs.com shows
+the README from the published package). `chore`, `test`, and `docs` with any
+other scope never publish, and never appear in the changelog. See
+[.github/RELEASE.md](./.github/RELEASE.md).
 
 Dependency bumps land as `chore(deps)` / `chore(deps-dev)` and are inert on
 purpose: the package ships only `dist/` and declares every runtime dependency

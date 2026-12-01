@@ -144,8 +144,9 @@ pnpm lint:fix
    chore: update dependencies to latest versions
    ```
 
-   Only `feat` and `fix` publish a release. `chore`, `docs`, and `test` do not,
-   and are omitted from the changelog. Dependency bumps are `chore(deps)` and
+   Only `feat`, `fix` and `docs(readme)` publish a release, and only when a
+   maintainer runs the Release workflow; merging publishes nothing. `chore`,
+   `test`, and other `docs` commits do not, and are omitted from the changelog. Dependency bumps are `chore(deps)` and
    stay inert -- the package ships only `dist/` and declares every runtime
    dependency as a peer, so a bump cannot change what consumers install. Reach
    for `fix(deps):` or `fix(security):` when a change genuinely needs to be
