@@ -220,6 +220,7 @@ New apps: use Better Auth 1.7.3 or later and skip this section.
 | Node 22+ | ✅ |
 | Next.js on Vercel (Node.js runtime) | ✅ Recommended |
 | NestJS (Better Auth mounted with `@thallesp/nestjs-better-auth`) | ✅ |
+| Expo / React Native app (development build) with `@better-auth/expo`, server on Node | ✅ |
 | Cloud Functions / Cloud Run | ✅ |
 | Vercel Edge Runtime (`runtime = 'edge'`) | ❌ Admin SDK requires Node.js |
 | Cloudflare Workers | ❌ Admin SDK requires Node.js |
@@ -227,6 +228,8 @@ New apps: use Better Auth 1.7.3 or later and skip this section.
 **Note:** Vercel deploys work fine — the restriction is only when you explicitly opt into the Edge Runtime (`export const runtime = 'edge'`). The default Node.js serverless runtime on Vercel is fully supported.
 
 **NestJS:** create the app with `NestFactory.create(AppModule, { bodyParser: false })` and import `AuthModule.forRoot({ auth })` from `@thallesp/nestjs-better-auth`, where `auth` is the `betterAuth(...)` instance with `firebaseAuthPlugin`. The client sets `baseURL` to the Nest app; the backend lists the frontend's origin in `trustedOrigins`, which on Express also turns on credentialed CORS for the whole Nest app. See the README's [NestJS section](https://github.com/yultyyev/better-auth-firebase-auth#nestjs) and [`examples/nestjs`](https://github.com/yultyyev/better-auth-firebase-auth/tree/main/examples/nestjs) (with `better-auth-firestore`).
+
+**Expo / React Native:** get the phone ID token with React Native Firebase (`signInWithPhoneNumber(getAuth(), phoneNumber)`, `confirmation.confirm(code)`, `getIdToken(credential.user)`), which needs a development build and doesn't run in Expo Go. The Firebase JS SDK's phone flow needs a `RecaptchaVerifier`, which its React Native build doesn't export. The client is `createAuthClient` from `better-auth/react` with `expoClient({ scheme, storage: SecureStore })` from `@better-auth/expo/client` and `firebaseAuthClientPlugin()`. The server adds `expo()` from `@better-auth/expo` and lists the app's scheme (`myapp://`) in `trustedOrigins`; without them, POSTs that carry the session cookie (sign-out) get 403. See the README's [Expo / React Native section](https://github.com/yultyyev/better-auth-firebase-auth#expo--react-native) and [`examples/expo`](https://github.com/yultyyev/better-auth-firebase-auth/tree/main/examples/expo).
 
 ---
 

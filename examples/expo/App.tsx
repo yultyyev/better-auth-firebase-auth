@@ -31,6 +31,9 @@ export default function App() {
 		);
 	}
 
+	// The screen reads the user from /me, not from `session`: with
+	// firebaseAuthClientPlugin() in the client's plugins, useSession() types
+	// its data as never.
 	if (session) {
 		return (
 			<View style={styles.container}>
