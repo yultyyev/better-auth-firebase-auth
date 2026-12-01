@@ -118,6 +118,8 @@ async function installAndStart(name, work, removeWork, { env, readyPath }) {
 	log(`starting the example on ${baseURL}`);
 	const child = spawn("pnpm", ["start"], {
 		cwd: app,
+		// Own process group, so stop() can reach the server pnpm starts.
+		detached: true,
 		env: {
 			...process.env,
 			FIREBASE_PROJECT_ID: PROJECT_ID,
@@ -144,11 +146,25 @@ async function installAndStart(name, work, removeWork, { env, readyPath }) {
 		output += chunk;
 	});
 
+	// On Linux, SIGTERM to pnpm alone leaves the server running. It keeps the
+	// stdout pipe open, and node --test never exits. Signal the whole group.
+	const signalGroup = (signal) => {
+		try {
+			process.kill(-child.pid, signal);
+		} catch {
+			// The group is already gone.
+		}
+	};
 	const stop = async () => {
 		if (!exited) {
-			child.kill("SIGTERM");
+			signalGroup("SIGTERM");
+			const kill = setTimeout(() => signalGroup("SIGKILL"), 10_000);
 			await exit;
+			clearTimeout(kill);
 		}
+		signalGroup("SIGKILL");
+		child.stdout.destroy();
+		child.stderr.destroy();
 		await removeWork();
 	};
 
