@@ -1057,7 +1057,10 @@ export const firebaseAuthPlugin = (
 
 			const result = await createOrUpdateUser(
 				ctx,
-				decodedToken,
+				// The ID token was minted before updateProfile, so it has no name yet.
+				isSignUp && name && !decodedToken.name
+					? { ...decodedToken, name }
+					: decodedToken,
 				idToken,
 				sessionExpiresInDays,
 			);

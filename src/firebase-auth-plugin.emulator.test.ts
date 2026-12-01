@@ -416,10 +416,7 @@ describe("overrideEmailPasswordFlow", () => {
 		const afterSignUp = await app.context.internalAdapter.findUserById(
 			signedUp.userId,
 		);
-		await expectKnownBug(
-			"sign-up stores an empty name: it reads the ID token minted before updateProfile",
-			() => expect(afterSignUp?.name).toBe("Override User"),
-		);
+		expect(afterSignUp?.name).toBe("Override User");
 
 		const signedIn = await app.expectSignedInThroughHook(
 			await app.post("/sign-in/email", { email, password }),
