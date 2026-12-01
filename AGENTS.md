@@ -82,7 +82,7 @@ The project is complete and includes:
   - `src/firebase-auth-client-plugin.test.ts` - Client plugin tests
   - `src/cli.test.ts` - CLI tests
 - **CI/CD:** GitHub Actions workflows for testing and releases
-- **Example:** Minimal Next.js example project in `examples/minimal/`
+- **Example:** Minimal Next.js example project in `examples/nextjs/`
 
 ## Project Structure
 
@@ -94,7 +94,7 @@ src/
   types.ts                      # Plugin-specific types and interfaces
   cli.ts                        # backfill-account-issuers CLI (package bin)
 examples/
-  minimal/                      # Minimal Next.js example project
+  nextjs/                       # Minimal Next.js example project
 .github/
   workflows/
     release.yml                 # CI/CD release workflow

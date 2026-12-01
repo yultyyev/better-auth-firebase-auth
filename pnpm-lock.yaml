@@ -87,7 +87,7 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0))
 
-  examples/minimal:
+  examples/nextjs:
     dependencies:
       better-auth:
         specifier: ^1.7.28

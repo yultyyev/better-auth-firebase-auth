@@ -16,7 +16,7 @@ This is a standalone plugin for Better Auth with the following structure:
   - `types.ts` - TypeScript types and interfaces
   - `*.test.ts` - Test files
 - `/examples` - Example applications demonstrating plugin usage
-  - `/minimal` - Minimal Next.js integration example
+  - `/nextjs` - Minimal Next.js integration example
 - `/dist` - Built output (generated)
 - `README.md` - Main documentation
 - `AGENTS.md` - AI assistant guidelines
@@ -244,7 +244,7 @@ When making changes that affect usage:
 
 ## Example Project
 
-The `/examples/minimal` directory contains a working Next.js integration. When adding features:
+The `/examples/nextjs` directory contains a working Next.js integration. When adding features:
 
 - Update the example if your changes affect integration
 - Ensure the example still works after your changes
