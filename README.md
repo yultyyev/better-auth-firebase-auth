@@ -301,6 +301,8 @@ firebaseAuthPlugin({
 })
 ```
 
+On Better Auth 1.6 and later, these routes answer `{ user, session }`, the same shape as the plugin's own endpoints, and set the session cookie. Sign-up stores `name` on the user. `auth.api.signInEmail()` returns `{ user, session }` as well.
+
 ---
 
 ## Password Reset

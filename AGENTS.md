@@ -190,6 +190,7 @@ if (!token) {
 - All endpoints should be conditionally registered based on `serverSideOnly` flag
 - Password reset requires Firebase Client SDK (needs `firebaseConfig`)
 - Hooks intercept Better Auth's `/sign-in/email` and `/sign-up/email` endpoints when `overrideEmailPasswordFlow: true`
+- Those hooks answer the request themselves: Better Auth sends a before hook's return value (anything but `{ context }`) as the response, so they return `ctx.json(result)`, never `{ response }`. Better Auth 1.5 drops the response headers of a before hook that answers, so these routes set no session cookie there; `src/firebase-auth-plugin.emulator.test.ts` pins that with `expectKnownBug`
 
 ## Code Style
 
