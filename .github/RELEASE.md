@@ -6,7 +6,7 @@ Releases run by hand. Merging to `main` publishes nothing; a maintainer dispatch
 gh workflow run release.yml -R yultyyev/better-auth-firebase-auth
 ```
 
-**semantic-release** then picks the version from the **git commit messages** that landed on `main` since the last tag, and publishes nothing if none of them releases (see the table below). Add `--ref next` to cut a pre-release from `next`. Keep the workflow file named `release.yml`: npm Trusted Publishing is bound to it.
+**semantic-release** then picks the version from the **git commit messages** that landed on `main` since the last tag, and publishes nothing if none of them releases (see the table below). The workflow runs only on `main`. Keep the workflow file named `release.yml`: npm Trusted Publishing is bound to it.
 
 ## What ends up in the release notes
 

@@ -8,6 +8,9 @@ on:
 jobs:
   release:
     name: Release
+    # A dispatch can pick any branch; only main may publish (and get the npm
+    # Trusted Publishing token below).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
