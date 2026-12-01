@@ -6,7 +6,8 @@
 //
 //   bootExample(name)  packs this repo (pnpm pack), copies examples/<name> out
 //                      of the workspace, installs the tarball in place of
-//                      file:../.., builds, and starts it with `pnpm start`.
+//                      file:../.., builds, and starts it with `pnpm start` (or
+//                      the script its `start` option names).
 //   signUpWithEmail()  mints a Firebase ID token from the Auth emulator.
 //   signInWithPhone()  same, reading the SMS code from the emulator.
 //   signInWithGoogle() same, through the emulator's fake Google sign-in.
@@ -63,7 +64,7 @@ const log = (message) => console.log(`[example-test] ${message}`);
  */
 export async function bootExample(
 	name,
-	{ env = {}, readyPath = "/api/auth/ok" } = {},
+	{ env = {}, readyPath = "/api/auth/ok", start = "start" } = {},
 ) {
 	// stop() signals a POSIX process group, and run.sh needs bash.
 	if (process.platform === "win32") {
@@ -72,14 +73,23 @@ export async function bootExample(
 	const work = await mkdtemp(join(tmpdir(), `example-${name}-`));
 	const removeWork = () => rm(work, { recursive: true, force: true });
 	try {
-		return await installAndStart(name, work, removeWork, { env, readyPath });
+		return await installAndStart(name, work, removeWork, {
+			env,
+			readyPath,
+			start,
+		});
 	} catch (error) {
 		await removeWork();
 		throw error;
 	}
 }
 
-async function installAndStart(name, work, removeWork, { env, readyPath }) {
+async function installAndStart(
+	name,
+	work,
+	removeWork,
+	{ env, readyPath, start },
+) {
 	const app = join(work, name);
 
 	log("building and packing the plugin");
@@ -111,7 +121,7 @@ async function installAndStart(name, work, removeWork, { env, readyPath }) {
 	const port = await freePort();
 	const baseURL = `http://localhost:${port}`;
 	log(`starting the example on ${baseURL}`);
-	const child = spawn("pnpm", ["start"], {
+	const child = spawn("pnpm", ["run", start], {
 		cwd: app,
 		// Own process group, so stop() can reach the server pnpm starts.
 		detached: true,
@@ -180,7 +190,7 @@ async function installAndStart(name, work, removeWork, { env, readyPath }) {
 		await stop();
 		throw new Error(`${error.message}\n--- example output ---\n${output}`);
 	}
-	return { baseURL, stop, output: () => output };
+	return { baseURL, dir: app, stop, output: () => output };
 }
 
 async function pnpm(args, cwd) {

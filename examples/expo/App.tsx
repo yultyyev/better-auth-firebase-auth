@@ -1,0 +1,114 @@
+import { useState } from "react";
+import { Button, StyleSheet, Text, TextInput, View } from "react-native";
+import { API_URL, authClient } from "./lib/auth-client";
+import {
+	confirmCode,
+	type PhoneConfirmation,
+	sendCode,
+} from "./lib/phone-sign-in";
+
+export default function App() {
+	const { data: session, isPending } = authClient.useSession();
+	const [phoneNumber, setPhoneNumber] = useState("");
+	const [code, setCode] = useState("");
+	const [confirmation, setConfirmation] = useState<PhoneConfirmation | null>(
+		null,
+	);
+	const [message, setMessage] = useState("");
+
+	const run = (action: () => Promise<void>) => () => {
+		setMessage("");
+		action().catch((error: unknown) => {
+			setMessage(error instanceof Error ? error.message : String(error));
+		});
+	};
+
+	if (isPending) {
+		return (
+			<View style={styles.container}>
+				<Text>Loading…</Text>
+			</View>
+		);
+	}
+
+	if (session) {
+		return (
+			<View style={styles.container}>
+				<Text>Signed in with Better Auth.</Text>
+				<Button
+					title="Call /me on the server"
+					onPress={run(async () => {
+						// Your own API routes get the session cookie the Expo client stored.
+						const res = await fetch(`${API_URL}/me`, {
+							headers: { Cookie: await authClient.getCookie() },
+							credentials: "omit",
+						});
+						setMessage(`${res.status} ${await res.text()}`);
+					})}
+				/>
+				<Button
+					title="Sign out"
+					onPress={run(async () => {
+						await authClient.signOut();
+						setConfirmation(null);
+						setCode("");
+					})}
+				/>
+				<Text>{message}</Text>
+			</View>
+		);
+	}
+
+	return (
+		<View style={styles.container}>
+			{confirmation ? (
+				<>
+					<TextInput
+						style={styles.input}
+						placeholder="SMS code"
+						keyboardType="number-pad"
+						value={code}
+						onChangeText={setCode}
+					/>
+					<Button
+						title="Sign in"
+						onPress={run(() => confirmCode(confirmation, code))}
+					/>
+				</>
+			) : (
+				<>
+					<TextInput
+						style={styles.input}
+						placeholder="+15555550100"
+						keyboardType="phone-pad"
+						autoComplete="tel"
+						value={phoneNumber}
+						onChangeText={setPhoneNumber}
+					/>
+					<Button
+						title="Send code"
+						onPress={run(async () => {
+							setConfirmation(await sendCode(phoneNumber));
+						})}
+					/>
+				</>
+			)}
+			<Text>{message}</Text>
+		</View>
+	);
+}
+
+const styles = StyleSheet.create({
+	container: {
+		flex: 1,
+		gap: 12,
+		justifyContent: "center",
+		padding: 24,
+	},
+	input: {
+		borderColor: "#999",
+		borderRadius: 6,
+		borderWidth: 1,
+		padding: 12,
+	},
+});
