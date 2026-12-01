@@ -65,6 +65,7 @@
     "google-signin",
     "authentication",
     "nextjs",
+    "nestjs",
     "oauth",
     "session",
     "typescript"

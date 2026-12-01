@@ -10,7 +10,7 @@
 - **No extra services:** Firebase sends the SMS codes (no Twilio) and the password reset emails (no SendGrid or Resend).
 - **Keep the data in Firestore too:** pair it with [`better-auth-firestore`](https://github.com/yultyyev/better-auth-firestore) so Better Auth needs no second database. This package signs users in; that one stores the data. See [Firestore Adapter](#firestore-adapter).
 - **Install:** `pnpm add better-auth-firebase-auth better-auth firebase firebase-admin`
-- **Docs:** [Quick start](#quick-start) • [Phone](#firebase-phone-authentication-with-better-auth) • [Google](#google-sign-in) • [Email/password](#emailpassword-authentication) • [FAQ](#frequently-asked-questions)
+- **Docs:** [Quick start](#quick-start) • [Phone](#firebase-phone-authentication-with-better-auth) • [Google](#google-sign-in) • [Email/password](#emailpassword-authentication) • [NestJS](#nestjs) • [FAQ](#frequently-asked-questions)
 
 > *"Add phone sign-in with Firebase to my Better Auth app."*
 >
@@ -356,6 +356,58 @@ firebaseAuthPlugin({
 
 ---
 
+## NestJS
+
+The plugin works in a NestJS backend. Mount Better Auth with [`@thallesp/nestjs-better-auth`](https://github.com/ThallesP/nestjs-better-auth), the integration Better Auth's [NestJS guide](https://www.better-auth.com/docs/integrations/nestjs) uses. [`examples/nestjs`](./examples/nestjs) is the full app, with Firestore as Better Auth's database through [`better-auth-firestore`](https://github.com/yultyyev/better-auth-firestore). On every PR, CI installs this package's tarball into it and signs in through Nest against the Firebase emulators.
+
+```bash
+npm install better-auth-firebase-auth better-auth firebase firebase-admin @thallesp/nestjs-better-auth
+```
+
+1. **Better Auth** ([`src/auth.ts`](./examples/nestjs/src/auth.ts)) is the quick start's server step, plus `trustedOrigins` listing your frontend's origin.
+
+2. **Mount it:** create the app with Nest's body parser off and import `AuthModule`. Better Auth then answers on `/api/auth`, and the plugin's endpoints on `/api/auth/firebase-auth/*`.
+
+   ```ts
+   const app = await NestFactory.create(AppModule, {
+     bodyParser: false, // Required for Better Auth
+   });
+   ```
+
+   ```ts
+   @Module({
+     imports: [AuthModule.forRoot({ auth })],
+     controllers: [MeController],
+   })
+   export class AppModule {}
+   ```
+
+3. **Client:** the quick start's client with `baseURL` pointing at the Nest app. The sign-in calls don't change, and Nest's response sets the Better Auth session cookie.
+
+   ```ts
+   export const authClient = createAuthClient({
+     baseURL: "http://localhost:3000", // the Nest app
+     plugins: [firebaseAuthClientPlugin()],
+   });
+   ```
+
+4. **Read the session** with `@Session()`. `AuthModule` guards every route by default and answers 401 without a session; mark public routes with `@AllowAnonymous()`.
+
+   ```ts
+   @Get()
+   me(@Session() session: UserSession) {
+     return session.user;
+   }
+   ```
+
+Things to know:
+
+- **CORS:** on Express, `AuthModule` turns on CORS with credentials for the `trustedOrigins` across the whole Nest app, not only Better Auth's routes. Pass `disableTrustedOriginsCors: true` to `AuthModule.forRoot` to set up CORS yourself.
+- **Cookies:** the session cookie is `SameSite=Lax`, so the browser sends it back only when the frontend and the Nest app share a site (for example `app.example.com` and `api.example.com`, or two ports on `localhost`). See Better Auth's [cookie options](https://www.better-auth.com/docs/concepts/cookies) for other setups.
+- **Module format:** the example uses the ES module layout `nest new` creates on Nest 12. A CommonJS Nest project works the same way without the `.js` in relative imports, since Node loads these ES module packages through `require`.
+
+---
+
 ## Options
 
 | Option | Type | Default | Description |
@@ -518,6 +570,10 @@ Firebase Auth handles identity (who the user is) but does not provide applicatio
 
 Yes. Import `firebaseAuthPlugin` from `better-auth-firebase-auth/server` in server code (API routes, Server Components, Server Actions) and `firebaseAuthClientPlugin` from `better-auth-firebase-auth/client` in client components. This split prevents `firebase-admin` from being bundled into the browser.
 
+### Can I use better-auth-firebase-auth with NestJS?
+
+Yes. Mount Better Auth with `@thallesp/nestjs-better-auth`, the integration Better Auth's NestJS guide uses: create the Nest app with `bodyParser: false` and import `AuthModule.forRoot({ auth })`, where `auth` is a Better Auth instance with `firebaseAuthPlugin`. The plugin's sign-in endpoints then run under `/api/auth/firebase-auth/*`, and their responses set the Better Auth session cookie through Nest. See [NestJS](#nestjs) and the [NestJS example](./examples/nestjs), which stores Better Auth's data in Firestore.
+
 ### Does Firebase Phone Auth work with Better Auth organizations?
 
 Yes. Once `better-auth-firebase-auth` creates the Better Auth session from a Firebase Phone Auth token, the user is a standard Better Auth user. All Better Auth features — organizations, roles, API keys, multi-session — work normally.
@@ -539,6 +595,8 @@ Yes, but they serve different purposes. Better Auth's `phoneNumber` plugin manag
 ## Example Project
 
 See the [minimal Next.js example](./examples/nextjs) for a complete working setup. The example README explains build-time defaults so `next build` works without a full `.env`.
+
+For a NestJS backend with Firestore as the database, see the [NestJS example](./examples/nestjs).
 
 ---
 
