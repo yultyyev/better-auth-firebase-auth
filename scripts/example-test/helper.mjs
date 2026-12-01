@@ -21,6 +21,7 @@
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { rmSync } from "node:fs";
 import {
 	cp,
 	mkdtemp,
@@ -64,6 +65,10 @@ export async function bootExample(
 	name,
 	{ env = {}, readyPath = "/api/auth/ok" } = {},
 ) {
+	// stop() signals a POSIX process group, and run.sh needs bash.
+	if (process.platform === "win32") {
+		throw new Error("example tests run on Linux or macOS (on Windows, use WSL)");
+	}
 	const work = await mkdtemp(join(tmpdir(), `example-${name}-`));
 	const removeWork = () => rm(work, { recursive: true, force: true });
 	try {
@@ -145,7 +150,18 @@ async function installAndStart(name, work, removeWork, { env, readyPath }) {
 			// The group is already gone.
 		}
 	};
+	// The detached group misses the terminal's Ctrl+C. If this process is
+	// interrupted before stop(), take the server and its copy down first.
+	const onSignal = (signal) => {
+		signalGroup("SIGKILL");
+		rmSync(work, { recursive: true, force: true });
+		if (process.listenerCount(signal) === 0) process.kill(process.pid, signal);
+	};
+	process.once("SIGINT", onSignal);
+	process.once("SIGTERM", onSignal);
 	const stop = async () => {
+		process.off("SIGINT", onSignal);
+		process.off("SIGTERM", onSignal);
 		if (!exited) {
 			signalGroup("SIGTERM");
 			const kill = setTimeout(() => signalGroup("SIGKILL"), 10_000);
