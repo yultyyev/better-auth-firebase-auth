@@ -27,6 +27,12 @@ if [[ "${1:-}" == "--only" ]]; then
 	ONLY="${2:?$USAGE}"
 	shift 2
 fi
+for EMULATOR in ${ONLY//,/ }; do
+	if [[ "$EMULATOR" != auth && "$EMULATOR" != firestore ]]; then
+		echo "error: --only takes auth and firestore, not $EMULATOR" >&2
+		exit 1
+	fi
+done
 
 if [[ "${1:-}" == "--" ]]; then
 	shift

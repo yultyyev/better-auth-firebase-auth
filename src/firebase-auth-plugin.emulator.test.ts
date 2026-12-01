@@ -199,10 +199,29 @@ const startAuth = async (
 	 *     response itself.
 	 */
 	const expectSignedInThroughHook = async (res: Response, uid: string) => {
-		const body: unknown = await res.clone().json();
-		let userId: string;
+		const body = (await res.clone().json()) as {
+			response?: {
+				body?: { user: { id: string }; session: { token: string } };
+			};
+		};
+		expect(res.status, JSON.stringify(body)).toBe(200);
+		await expectKnownBug(
+			"the hooks answer { response: { body } } instead of { user, session }",
+			() => expect(body).toHaveProperty("user.id"),
+		);
+		// What they answer now, which must still carry this sign-in's new session.
+		const answered = body.response?.body;
+		expect(answered, "the hooks' response body").toMatchObject({
+			user: { id: expect.any(String) },
+			session: { token: expect.any(String) },
+		});
+		const userId = answered?.user.id ?? "";
+		const session = await context.internalAdapter.findSession(
+			answered?.session.token ?? "",
+		);
+		expect(session?.user.id, "no session row for the sign-in").toBe(userId);
+
 		if (HOOK_RESPONSE_HEADERS_DROPPED) {
-			expect(res.status, JSON.stringify(body)).toBe(200);
 			await expectKnownBug(
 				"Better Auth 1.5 drops the session cookie the hooks set",
 				() =>
@@ -212,15 +231,11 @@ const startAuth = async (
 							.some((cookie) => cookie.startsWith(SESSION_COOKIE)),
 					).toBe(true),
 			);
-			userId = (await firebaseAccounts(uid))[0]?.userId ?? "";
 			await expectRows(userId, uid);
 		} else {
-			({ userId } = await expectSignedIn(res, uid, { body: false }));
+			const signedIn = await expectSignedIn(res, uid, { body: false });
+			expect(signedIn.userId).toBe(userId);
 		}
-		await expectKnownBug(
-			"the hooks answer { response: { body } } instead of { user, session }",
-			() => expect(body).toMatchObject({ user: { id: userId } }),
-		);
 		return { userId };
 	};
 
@@ -698,7 +713,11 @@ describe("account linking and security", () => {
 				`${phoneNumber.slice(1)}@phone.example.test`,
 		});
 		const phoneNumber = uniquePhoneNumber();
+		// Claims the number first (createUser refuses one in use), so the delete
+		// below can't hit another test's user on a reused emulator.
+		const { uid: firstUid } = await adminAuth.createUser({ phoneNumber });
 		const first = await signInWithPhone(phoneNumber);
+		expect(first.uid).toBe(firstUid);
 		const before = await app.expectSignedIn(
 			await app.post("/firebase-auth/sign-in-with-phone", {
 				idToken: first.idToken,
