@@ -31,7 +31,7 @@ Better Auth answers on `http://localhost:3000/api/auth`, and `GET /me` returns t
 
 **Against a Firebase project:** set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` from a service account key (Firebase Console → **Project settings** → **Service accounts**), and create a Firestore database in the project. With `FIREBASE_PRIVATE_KEY` empty, the Admin SDK uses Application Default Credentials instead (Cloud Run, or `gcloud auth application-default login`).
 
-**Against the emulators:** run `npx firebase-tools emulators:start --only auth,firestore --project demo-better-auth-example` (needs Java 21+), then set `FIREBASE_PROJECT_ID=demo-better-auth-example` and uncomment `FIREBASE_AUTH_EMULATOR_HOST` and `FIRESTORE_EMULATOR_HOST` in `.env`.
+**Against the emulators:** run `npx firebase-tools emulators:start --only auth,firestore --project demo-better-auth-example` (needs Java 21+), then in `.env` set `FIREBASE_PROJECT_ID=demo-better-auth-example`, empty `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` (a non-empty key makes the Admin SDK parse it), and uncomment `FIREBASE_AUTH_EMULATOR_HOST` and `FIRESTORE_EMULATOR_HOST`.
 
 ## Test
 
@@ -53,4 +53,4 @@ It needs Java 21+ for the emulators and runs `test/integration.test.mjs` through
    - the Firestore emulator holds the user, session and account documents;
    - sign-out ends the session.
 
-CI runs it on every pull request.
+CI runs it on pull requests to `main`.

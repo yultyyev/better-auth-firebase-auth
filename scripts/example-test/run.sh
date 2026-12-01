@@ -20,16 +20,17 @@ if [[ ! -d "$TEST_DIR" ]]; then
 	exit 1
 fi
 
-# One example's test may boot it several times; give each run time to install.
-TEST_CMD="node --test --test-timeout=600000 $TEST_DIR/*.test.mjs"
+# The test installs and builds a copy of the example, so allow it time.
+TEST=(node --test --test-timeout=600000 "$TEST_DIR"/*.test.mjs)
 
 if [[ -n "${FIREBASE_AUTH_EMULATOR_HOST:-}" && -n "${FIRESTORE_EMULATOR_HOST:-}" ]]; then
 	export GCLOUD_PROJECT="${GCLOUD_PROJECT:-$PROJECT_ID}"
-	exec bash -c "$TEST_CMD"
+	exec "${TEST[@]}"
 fi
 
+# emulators:exec runs its script through a shell, so quote every word.
 exec npx --yes "$FIREBASE_TOOLS" emulators:exec \
 	--config "$REPO_ROOT/scripts/example-test/firebase.json" \
 	--only auth,firestore \
 	--project "$PROJECT_ID" \
-	"$TEST_CMD"
+	"$(printf '%q ' "${TEST[@]}")"

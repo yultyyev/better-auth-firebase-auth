@@ -62,6 +62,16 @@ export async function bootExample(
 	{ env = {}, readyPath = "/api/auth/ok" } = {},
 ) {
 	const work = await mkdtemp(join(tmpdir(), `example-${name}-`));
+	const removeWork = () => rm(work, { recursive: true, force: true });
+	try {
+		return await installAndStart(name, work, removeWork, { env, readyPath });
+	} catch (error) {
+		await removeWork();
+		throw error;
+	}
+}
+
+async function installAndStart(name, work, removeWork, { env, readyPath }) {
 	const app = join(work, name);
 
 	log("building and packing the plugin");
@@ -105,6 +115,14 @@ export async function bootExample(
 		},
 		stdio: ["ignore", "pipe", "pipe"],
 	});
+	// Track the exit from the start: after a signal kill, exitCode stays null.
+	let exited = null;
+	const exit = new Promise((done) => {
+		child.once("exit", (code, signal) => {
+			exited = { code, signal };
+			done();
+		});
+	});
 	let output = "";
 	child.stdout.on("data", (chunk) => {
 		output += chunk;
@@ -114,15 +132,15 @@ export async function bootExample(
 	});
 
 	const stop = async () => {
-		if (child.exitCode === null) {
+		if (!exited) {
 			child.kill("SIGTERM");
-			await new Promise((done) => child.once("exit", done));
+			await exit;
 		}
-		await rm(work, { recursive: true, force: true });
+		await removeWork();
 	};
 
 	try {
-		await waitFor(`${baseURL}${readyPath}`, child);
+		await waitFor(`${baseURL}${readyPath}`, () => exited);
 	} catch (error) {
 		await stop();
 		throw new Error(`${error.message}\n--- example output ---\n${output}`);
@@ -151,16 +169,23 @@ function freePort() {
 	});
 }
 
-async function waitFor(url, child, timeoutMs = 60_000) {
+async function waitFor(url, exited, timeoutMs = 60_000) {
 	const deadline = Date.now() + timeoutMs;
 	while (Date.now() < deadline) {
-		if (child.exitCode !== null) {
-			throw new Error(`the example exited with code ${child.exitCode}`);
+		const status = exited();
+		if (status) {
+			throw new Error(
+				`the example exited (code ${status.code}, signal ${status.signal})`,
+			);
 		}
 		try {
-			if ((await fetch(url)).ok) return;
+			const remaining = Math.max(1, deadline - Date.now());
+			const res = await fetch(url, {
+				signal: AbortSignal.timeout(Math.min(5_000, remaining)),
+			});
+			if (res.ok) return;
 		} catch {
-			// not listening yet
+			// not listening yet, or the request timed out
 		}
 		await new Promise((done) => setTimeout(done, 250));
 	}
@@ -241,15 +266,25 @@ export async function firestoreDoc(collection, id) {
 
 /** Returns every document in a collection, each as { id, ...fields }. */
 export async function firestoreDocs(collection) {
-	const res = await fetch(`${FIRESTORE_DOCS}/${collection}?pageSize=1000`, {
-		headers: OWNER,
-	});
-	assert.ok(res.ok, `GET ${collection}: ${res.status}`);
-	const { documents = [] } = await res.json();
-	return documents.map((d) => ({
-		id: d.name.split("/").pop(),
-		...plainFields(d.fields ?? {}),
-	}));
+	const docs = [];
+	let pageToken = "";
+	do {
+		const query = new URLSearchParams({ pageSize: "300" });
+		if (pageToken) query.set("pageToken", pageToken);
+		const res = await fetch(`${FIRESTORE_DOCS}/${collection}?${query}`, {
+			headers: OWNER,
+		});
+		assert.ok(res.ok, `GET ${collection}: ${res.status}`);
+		const page = await res.json();
+		for (const d of page.documents ?? []) {
+			docs.push({
+				id: d.name.split("/").pop(),
+				...plainFields(d.fields ?? {}),
+			});
+		}
+		pageToken = page.nextPageToken ?? "";
+	} while (pageToken);
+	return docs;
 }
 
 function plainFields(fields) {
