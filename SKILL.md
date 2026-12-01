@@ -189,8 +189,8 @@ Remember to create the required Firestore composite index on the verification co
 | Option | Default | Notes |
 |---|---|---|
 | `useClientSideTokens` | `true` | `false` = server handles Firebase client SDK (needs `firebaseConfig`) |
-| `overrideEmailPasswordFlow` | `false` | Intercept Better Auth's `/sign-in/email` and `/sign-up/email` routes |
-| `serverSideOnly` | `false` | No endpoints registered; use hooks only |
+| `overrideEmailPasswordFlow` | `false` | Intercept Better Auth's `/sign-in/email` and `/sign-up/email` routes. Needs Better Auth 1.6+ (no session cookie on 1.5) |
+| `serverSideOnly` | `false` | No endpoints registered; use hooks only. Needs Better Auth 1.6+ |
 | `sessionExpiresInDays` | `7` | Better Auth session lifetime |
 | `passwordResetUrl` | — | Custom URL for password reset page |
 | `getPhoneUserFallbackEmail` | `${uid}@firebase.local` | Stable email for phone-only users |

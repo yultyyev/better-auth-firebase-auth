@@ -301,7 +301,7 @@ firebaseAuthPlugin({
 })
 ```
 
-On Better Auth 1.6 and later, these routes answer `{ user, session }`, the same shape as the plugin's own endpoints, and set the session cookie. Sign-up stores `name` on the user. `auth.api.signInEmail()` returns `{ user, session }` as well.
+This needs Better Auth 1.6 or later. On 1.5 these routes set no session cookie, so the user stays signed out; the plugin's own sign-in endpoints work on 1.5. On 1.6 and later, these routes answer `{ user, session }`, the same shape as the plugin's own endpoints, and set the session cookie. Sign-up stores `name` on the user. `auth.api.signInEmail()` returns `{ user, session }` as well.
 
 ---
 
@@ -345,7 +345,7 @@ await authClient.confirmPasswordReset({ oobCode, newPassword: "newpass123" });
 
 ## Server-side only mode
 
-When `serverSideOnly: true`, no endpoints are registered. Auth runs entirely through hooks:
+When `serverSideOnly: true`, no endpoints are registered. Auth runs entirely through hooks, so like `overrideEmailPasswordFlow` it needs Better Auth 1.6 or later:
 
 ```ts
 firebaseAuthPlugin({
@@ -415,8 +415,8 @@ Things to know:
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `useClientSideTokens` | `boolean` | `true` | Client obtains Firebase token; server only verifies. |
-| `overrideEmailPasswordFlow` | `boolean` | `false` | Intercept Better Auth email routes and route through Firebase. |
-| `serverSideOnly` | `boolean` | `false` | Register no endpoints; use hooks only. |
+| `overrideEmailPasswordFlow` | `boolean` | `false` | Intercept Better Auth email routes and route through Firebase. Needs Better Auth 1.6+. |
+| `serverSideOnly` | `boolean` | `false` | Register no endpoints; use hooks only. Needs Better Auth 1.6+. |
 | `firebaseAdminAuth` | `Auth` | `getAuth()` | Firebase Admin Auth instance. |
 | `firebaseConfig` | `FirebaseOptions` | — | Required for server-side mode, password reset, and `overrideEmailPasswordFlow`. |
 | `sessionExpiresInDays` | `number` | `7` | Better Auth session lifetime. |
@@ -466,7 +466,8 @@ One build of the plugin supports every Better Auth release since 1.5. The plugin
 |---|---|
 | 1.7.3+ | Supported — accounts keyed by `(providerId, accountId)`, as in 1.6 |
 | 1.7.0 – 1.7.2 | Supported — accounts keyed by `(issuer, accountId)`; existing rows need a one-time issuer backfill |
-| 1.5.x – 1.6.x | Supported — accounts keyed by `(providerId, accountId)` |
+| 1.6.x | Supported — accounts keyed by `(providerId, accountId)` |
+| 1.5.x | Supported — accounts keyed by `(providerId, accountId)`; `overrideEmailPasswordFlow` and `serverSideOnly` set no session cookie, so use 1.6+ for them |
 | < 1.5 | Not supported |
 
 **Starting a new app?** Use Better Auth 1.7.3 or later. Nothing below applies to you.

@@ -191,6 +191,7 @@ if (!token) {
 - Password reset requires Firebase Client SDK (needs `firebaseConfig`)
 - Hooks intercept Better Auth's `/sign-in/email` and `/sign-up/email` endpoints when `overrideEmailPasswordFlow: true`
 - Those hooks answer the request themselves: Better Auth sends a before hook's return value (anything but `{ context }`) as the response, so they return `ctx.json(result)`, never `{ response }`. Better Auth 1.5 drops the response headers of a before hook that answers, so these routes set no session cookie there; `src/firebase-auth-plugin.emulator.test.ts` pins that with `expectKnownBug`
+- `overrideEmailPasswordFlow` and `serverSideOnly` need Better Auth 1.6+ (README says so); the plugin's own endpoints work on 1.5. The peer floor stays `>=1.5.0` until the next major drops 1.5 (`docs/backlog/drop-better-auth-1-5.md`)
 
 ## Code Style
 
