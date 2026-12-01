@@ -128,14 +128,16 @@ test("the app bundles with Metro, with the plugin's client and without firebase-
 		const map = (await readdir(bundles)).find((f) => f.endsWith(".map"));
 		assert.ok(map, "expo export wrote no Android source map");
 		const { sources } = JSON.parse(await readFile(join(bundles, map), "utf8"));
-		assert.ok(
-			sources.some((path) =>
-				path.endsWith(
-					"/better-auth-firebase-auth/dist/firebase-auth-client-plugin.js",
-				),
-			),
-			"the bundle lacks the plugin's client",
-		);
+		for (const module of [
+			"/better-auth-firebase-auth/dist/firebase-auth-client-plugin.js",
+			"/@better-auth/expo/dist/client.js",
+			"/@react-native-firebase/auth/dist/module/index.js",
+		]) {
+			assert.ok(
+				sources.some((path) => path.endsWith(module)),
+				`the bundle lacks ${module}`,
+			);
+		}
 		const serverOnly = sources.filter(
 			(path) =>
 				/[\\/]firebase-admin[@\\/]/.test(path) ||

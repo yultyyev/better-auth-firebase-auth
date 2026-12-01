@@ -95,6 +95,6 @@ It needs Java 21+ for the emulators and runs `test/integration.test.mjs` through
    - the Firestore emulator holds the user, session and account documents;
    - sign-out ends the session.
 4. Signs in again with the headers `expoClient` sends (`expo-origin`, no `Origin`) and checks that a sign-out carrying the cookie is refused with no origin or from another scheme, and accepted from the app's scheme.
-5. Bundles the app with `expo export --platform android` and checks that the bundle has the plugin's client and no `firebase-admin`.
+5. Bundles the app with `expo export --platform android` and checks, through the source map, that the bundle has the plugin's client, `expoClient` and React Native Firebase Auth, and no `firebase-admin`.
 
 It doesn't build or run the native app, so the React Native Firebase screens aren't covered. CI runs the test on pull requests to `main`.
