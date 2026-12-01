@@ -5,7 +5,7 @@ export default defineConfig({
 		environment: "node",
 		globals: true,
 		include: ["src/**/*.test.ts"],
-		// Run against the Firebase emulators by pnpm test:emulator.
+		// pnpm test:emulator runs these against the Firebase Auth emulator.
 		exclude: [...configDefaults.exclude, "src/**/*.emulator.test.ts"],
 		coverage: {
 			enabled: false,

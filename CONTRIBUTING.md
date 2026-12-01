@@ -18,7 +18,7 @@ This is a standalone plugin for Better Auth with the following structure:
 - `/examples` - Example applications demonstrating plugin usage
   - `/nextjs` - Minimal Next.js integration example
   - `/nestjs` - NestJS backend example with Firestore; CI runs its integration test
-- `/scripts/example-test` - Shared emulator integration-test helper for the examples
+- `/scripts/example-test` - Shared emulator test helper for the examples and the plugin's emulator tests
 - `/dist` - Built output (generated)
 - `README.md` - Main documentation
 - `AGENTS.md` - AI assistant guidelines
@@ -107,6 +107,13 @@ pnpm lint:fix
    pnpm test
    ```
 
+   If you changed how a sign-in behaves, also run the sign-in flows against
+   the Firebase Auth emulator (downloads `firebase-tools` on first run; no
+   Java needed):
+   ```bash
+   pnpm test:emulator
+   ```
+
 5. Ensure the build works:
    ```bash
    pnpm build
@@ -166,7 +173,8 @@ pnpm lint:fix
 
 All contributions must include appropriate tests. Follow these guidelines:
 
-- Write unit tests for new features
+- Write unit tests for new features (`src/*.test.ts`, Firebase mocked)
+- Test sign-in behavior against the Firebase Auth emulator too, in `src/firebase-auth-plugin.emulator.test.ts`: a real Better Auth instance and firebase-admin, nothing mocked. Run it with `pnpm test:emulator`. CI runs it on Better Auth 1.5, 1.6, 1.7.2 and the latest 1.7. Known plugin bugs are pinned there with `it.fails`; a fix flips that test to `it`
 - Ensure all tests pass before submitting a pull request
 - Update existing tests if your changes affect their behavior
 - Follow the existing test patterns and structure

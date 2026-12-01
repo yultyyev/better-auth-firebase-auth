@@ -78,14 +78,15 @@ The project is complete and includes:
   - `src/index.ts` - Main exports
   - `src/cli.ts` - `npx better-auth-firebase-auth backfill-account-issuers` CLI (Better Auth 1.7 `account.issuer` backfill)
 - **Tests:**
-  - `src/firebase-auth-plugin.test.ts` - Server plugin tests
+  - `src/firebase-auth-plugin.test.ts` - Server plugin tests (Firebase mocked)
+  - `src/firebase-auth-plugin.emulator.test.ts` - Server plugin sign-in flows against the Firebase Auth emulator, nothing mocked (`pnpm test:emulator`)
   - `src/firebase-auth-client-plugin.test.ts` - Client plugin tests
   - `src/cli.test.ts` - CLI tests
 - **CI/CD:** GitHub Actions workflows for testing and releases
 - **Examples:**
   - `examples/nextjs/` - Minimal Next.js example project
   - `examples/nestjs/` - NestJS backend with Firestore (`better-auth-firestore`); the README's NestJS section quotes it
-  - `scripts/example-test/` - Shared integration-test helper: runs `examples/<name>/test/*.test.mjs` against the Firebase Auth and Firestore emulators
+  - `scripts/example-test/` - Shared emulator test helper: runs `examples/<name>/test/*.test.mjs` against the Firebase Auth and Firestore emulators, and the plugin's `src/*.emulator.test.ts` against the Auth emulator
 
 ## Project Structure
 
@@ -100,11 +101,11 @@ examples/
   nextjs/                       # Minimal Next.js example project
   nestjs/                       # NestJS backend example (Firestore), tested in CI
 scripts/
-  example-test/                 # Emulator integration-test helper for examples/*
+  example-test/                 # Emulator test helper for examples/* and src/*.emulator.test.ts
 .github/
   workflows/
     release.yml                 # CI/CD release workflow
-    ci.yml                      # CI workflow for PRs (checks, Better Auth compat matrix, examples matrix)
+    ci.yml                      # CI workflow for PRs (checks, Better Auth compat matrix with emulator tests, examples matrix)
 ```
 
 ## Key Implementation Patterns
@@ -207,13 +208,15 @@ if (!token) {
 - Test with both `useClientSideTokens: true` and `false`
 - Test with `overrideEmailPasswordFlow: true` and `false`
 - Test with `serverSideOnly: true` and `false`
+- Sign-in behavior goes in `src/firebase-auth-plugin.emulator.test.ts` too: it runs a real Better Auth instance and firebase-admin against the Firebase Auth emulator, with tokens from `scripts/example-test/helper.mjs` (`signUpWithEmail`, `signInWithPhone`, `signInWithGoogle`, `oobCodeFor`). Every sign-in checks the session cookie, get-session, and the user and account rows. Known plugin bugs are pinned with `it.fails`, so a fix flips that test to `it`. `pnpm test` leaves these tests out; CI runs them on every Better Auth version in the compat matrix
 - Examples with a `test/` folder get an integration test through `scripts/example-test/helper.mjs`. It installs the packed tarball into a copy of the example, starts it, and signs in against the Firebase Auth and Firestore emulators. Add the example to the `examples` matrix in `.github/workflows/ci.yml`
 
 ## Build Commands
 
 - `pnpm install` - Install dependencies
 - `pnpm build` - Build the project
-- `pnpm test` - Run tests
+- `pnpm test` - Run the unit tests (Firebase mocked)
+- `pnpm test:emulator` - Run `src/*.emulator.test.ts` against the Firebase Auth emulator (Node only, no Java)
 - `pnpm test:example <name>` - Run `examples/<name>/test` against the Firebase emulators (needs Java 21+)
 - `pnpm lint` - Check for linting issues
 - `pnpm lint:fix` - Fix auto-fixable linting issues
