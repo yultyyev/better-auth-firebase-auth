@@ -15,6 +15,7 @@ const server = createServer(async (req, res) => {
 				headers: fromNodeHeaders(req.headers),
 			});
 			res.writeHead(session ? 200 : 401, {
+				"cache-control": "private, no-store",
 				"content-type": "application/json",
 			});
 			res.end(JSON.stringify(session ? { user: session.user } : null));

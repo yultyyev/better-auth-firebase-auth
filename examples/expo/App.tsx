@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, StyleSheet, Text, TextInput, View } from "react-native";
 import { API_URL, authClient } from "./lib/auth-client";
 import {
 	confirmCode,
+	exchangeFirebaseSignIns,
 	type PhoneConfirmation,
 	sendCode,
 } from "./lib/phone-sign-in";
@@ -16,12 +17,16 @@ export default function App() {
 	);
 	const [message, setMessage] = useState("");
 
+	const showError = (error: unknown) => {
+		setMessage(error instanceof Error ? error.message : String(error));
+	};
 	const run = (action: () => Promise<void>) => () => {
 		setMessage("");
-		action().catch((error: unknown) => {
-			setMessage(error instanceof Error ? error.message : String(error));
-		});
+		action().catch(showError);
 	};
+
+	// Firebase sign-ins become Better Auth sessions; useSession() then updates.
+	useEffect(() => exchangeFirebaseSignIns(showError), []);
 
 	if (isPending) {
 		return (
@@ -52,9 +57,14 @@ export default function App() {
 				<Button
 					title="Sign out"
 					onPress={run(async () => {
-						await authClient.signOut();
 						setConfirmation(null);
 						setCode("");
+						// The client forgets the session before the request, so a
+						// failure here means the server may still hold it.
+						const { error } = await authClient.signOut();
+						if (error) {
+							throw new Error(error.message ?? "Sign-out failed");
+						}
 					})}
 				/>
 				<Text>{message}</Text>

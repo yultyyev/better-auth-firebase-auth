@@ -3,7 +3,7 @@
 An Expo app that signs in with a phone number and keeps a Better Auth session. Firebase sends and checks the SMS code through [React Native Firebase](https://rnfirebase.io/auth/phone-auth); `better-auth-firebase-auth` turns the resulting Firebase ID token into a Better Auth session; [`@better-auth/expo`](https://www.better-auth.com/docs/integrations/expo) stores the session cookie on the device. The Better Auth server is a separate Node app in `server/`, with users, sessions and accounts in Firestore through [`better-auth-firestore`](https://github.com/yultyyev/better-auth-firestore).
 
 - `App.tsx`: phone number → SMS code → signed in; calls the server's `/me` and signs out
-- `lib/phone-sign-in.ts`: React Native Firebase phone sign-in, then `authClient.signInWithPhone({ idToken })`
+- `lib/phone-sign-in.ts`: React Native Firebase phone sign-in; each Firebase sign-in (a confirmed code, or Android's automatic verification) goes to `authClient.signInWithPhone({ idToken })`
 - `lib/auth-client.ts`: the Better Auth client with `expoClient` (session cookie in SecureStore) and `firebaseAuthClientPlugin`
 - `server/auth.mts`: Firebase Admin, Better Auth with `expo()`, the app's scheme in `trustedOrigins`, the Firestore adapter and the Firebase plugin
 - `server/index.mts`: a Node HTTP server with Better Auth on `/api/auth` and `/me`, a route that needs a session

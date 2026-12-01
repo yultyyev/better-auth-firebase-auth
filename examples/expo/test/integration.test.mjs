@@ -20,13 +20,16 @@ import {
 
 const run = promisify(execFile);
 const SIGN_IN = "/api/auth/firebase-auth/sign-in-with-phone";
+let app;
 // app.json's scheme, as expoClient sends it: Linking.createURL("") in a
 // development or production build.
-const APP_ORIGIN = "betterauthfirebase://";
-
-let app;
+let appOrigin;
 before(async () => {
 	app = await bootExample("expo", { start: "server" });
+	const { expo } = JSON.parse(
+		await readFile(join(app.dir, "app.json"), "utf8"),
+	);
+	appOrigin = `${expo.scheme}://`;
 });
 after(() => app?.stop());
 
@@ -45,7 +48,7 @@ test("phone (SMS code): the requests the Expo client sends", async () => {
 	// once it has one, the stored session cookie to every request.
 	const native = (extra = {}) => ({
 		"content-type": "application/json",
-		"expo-origin": APP_ORIGIN,
+		"expo-origin": appOrigin,
 		...extra,
 	});
 
@@ -109,7 +112,7 @@ test("the app bundles with Metro, with the plugin's client and without firebase-
 	try {
 		await run(
 			join(app.dir, "node_modules/.bin/expo"),
-			["export", "--platform", "android", "--output-dir", out],
+			["export", "--platform", "android", "--source-maps", "--output-dir", out],
 			{
 				cwd: app.dir,
 				env: { ...process.env, CI: "1" },
@@ -120,18 +123,27 @@ test("the app bundles with Metro, with the plugin's client and without firebase-
 				`expo export failed\n${error.stdout ?? ""}${error.stderr ?? ""}`,
 			);
 		});
+		// The source map lists every module in the bundle.
 		const bundles = join(out, "_expo/static/js/android");
-		const [bundle] = await readdir(bundles);
-		assert.ok(bundle, "expo export wrote no Android bundle");
-		const code = await readFile(join(bundles, bundle), "latin1");
+		const map = (await readdir(bundles)).find((f) => f.endsWith(".map"));
+		assert.ok(map, "expo export wrote no Android source map");
+		const { sources } = JSON.parse(await readFile(join(bundles, map), "utf8"));
 		assert.ok(
-			code.includes("/firebase-auth/sign-in-with-phone"),
+			sources.some((path) =>
+				path.endsWith(
+					"/better-auth-firebase-auth/dist/firebase-auth-client-plugin.js",
+				),
+			),
 			"the bundle lacks the plugin's client",
 		);
-		assert.ok(
-			!code.includes("firebase-admin"),
-			"the bundle includes firebase-admin",
+		const serverOnly = sources.filter(
+			(path) =>
+				/[\\/]firebase-admin[@\\/]/.test(path) ||
+				path.endsWith(
+					"/better-auth-firebase-auth/dist/firebase-auth-plugin.js",
+				),
 		);
+		assert.deepEqual(serverOnly, [], "server-only modules in the bundle");
 	} finally {
 		await rm(out, { recursive: true, force: true });
 	}

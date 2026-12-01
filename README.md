@@ -461,20 +461,25 @@ npm install better-auth @better-auth/expo better-auth-firebase-auth firebase-adm
    });
    ```
 
-4. **Sign in** ([`lib/phone-sign-in.ts`](./examples/expo/lib/phone-sign-in.ts)):
+4. **Sign in** ([`lib/phone-sign-in.ts`](./examples/expo/lib/phone-sign-in.ts)): trade the Firebase sign-in for a Better Auth session in `onAuthStateChanged`. On Android, Firebase can verify the number automatically and sign in without the code, and then `confirm(code)` is never called.
 
    ```ts
    import {
      getAuth,
      getIdToken,
+     onAuthStateChanged,
      signInWithPhoneNumber,
+     signOut,
    } from "@react-native-firebase/auth";
 
+   onAuthStateChanged(getAuth(), async (user) => {
+     if (!user) return;
+     await authClient.signInWithPhone({ idToken: await getIdToken(user) });
+     await signOut(getAuth()); // Better Auth owns the session now
+   });
+
    const confirmation = await signInWithPhoneNumber(getAuth(), "+15555550100");
-   const credential = await confirmation.confirm(code); // the SMS code
-   if (!credential) throw new Error("Firebase did not sign in");
-   const idToken = await getIdToken(credential.user);
-   await authClient.signInWithPhone({ idToken });
+   await confirmation.confirm(code); // the SMS code
    ```
 
 Things to know:
@@ -653,7 +658,7 @@ Yes. Mount Better Auth with `@thallesp/nestjs-better-auth`, the integration Bett
 
 ### Can I use better-auth-firebase-auth with Expo or React Native?
 
-Yes, for phone sign-in in a development build. Get the Firebase ID token with React Native Firebase (`signInWithPhoneNumber`, then `confirmation.confirm(code)`) and pass it to `authClient.signInWithPhone({ idToken })`, on a Better Auth client with `@better-auth/expo`'s `expoClient` and `firebaseAuthClientPlugin`. The server adds Better Auth's `expo()` plugin and lists the app's scheme in `trustedOrigins`. The Firebase JS SDK's phone sign-in doesn't work in React Native, and React Native Firebase doesn't run in Expo Go. See [Expo / React Native](#expo--react-native) and the [Expo example](./examples/expo), whose server stores Better Auth's data in Firestore.
+Yes, for phone sign-in in a development build. Get the Firebase ID token with React Native Firebase (`signInWithPhoneNumber`, then `confirmation.confirm(code)`, reading the signed-in user in `onAuthStateChanged`) and pass it to `authClient.signInWithPhone({ idToken })`, on a Better Auth client with `@better-auth/expo`'s `expoClient` and `firebaseAuthClientPlugin`. The server adds Better Auth's `expo()` plugin and lists the app's scheme in `trustedOrigins`. The Firebase JS SDK's phone sign-in doesn't work in React Native, and React Native Firebase doesn't run in Expo Go. See [Expo / React Native](#expo--react-native) and the [Expo example](./examples/expo), whose server stores Better Auth's data in Firestore.
 
 ### Does Firebase Phone Auth work with Better Auth organizations?
 

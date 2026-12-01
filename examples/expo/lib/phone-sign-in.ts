@@ -2,7 +2,9 @@ import {
 	connectAuthEmulator,
 	getAuth,
 	getIdToken,
+	onAuthStateChanged,
 	signInWithPhoneNumber,
+	signOut,
 } from "@react-native-firebase/auth";
 import { authClient } from "./auth-client";
 
@@ -22,21 +24,34 @@ export function sendCode(phoneNumber: string): Promise<PhoneConfirmation> {
 	return signInWithPhoneNumber(getAuth(), phoneNumber);
 }
 
-/**
- * Step 2: Firebase checks the code and issues an ID token; the plugin turns
- * the token into a Better Auth session.
- */
+/** Step 2: Firebase checks the code and signs the user in to Firebase. */
 export async function confirmCode(
 	confirmation: PhoneConfirmation,
 	code: string,
 ): Promise<void> {
-	const credential = await confirmation.confirm(code);
-	if (!credential) {
-		throw new Error("Firebase did not sign in");
-	}
-	const idToken = await getIdToken(credential.user);
-	const { error } = await authClient.signInWithPhone({ idToken });
-	if (error) {
-		throw new Error(error.message ?? "Sign-in failed");
-	}
+	await confirmation.confirm(code);
+}
+
+/**
+ * Step 3: turns each Firebase sign-in into a Better Auth session. Firebase
+ * signs in after step 2, or on its own when Android verifies the number
+ * automatically, without a code. The plugin verifies the ID token, Better
+ * Auth owns the session from then on, and the Firebase sign-in ends.
+ * Returns the function that stops listening.
+ */
+export function exchangeFirebaseSignIns(onError: (error: unknown) => void) {
+	return onAuthStateChanged(getAuth(), (user) => {
+		if (!user) return;
+		(async () => {
+			try {
+				const idToken = await getIdToken(user);
+				const { error } = await authClient.signInWithPhone({ idToken });
+				if (error) {
+					throw new Error(error.message ?? "Sign-in failed");
+				}
+			} finally {
+				await signOut(getAuth());
+			}
+		})().catch(onError);
+	});
 }

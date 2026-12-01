@@ -256,7 +256,7 @@ When making changes that affect usage:
 
 ## Example Project
 
-The `/examples/nextjs` directory contains a working Next.js integration, `/examples/nestjs` a NestJS backend with Firestore whose code the README's NestJS section quotes, and `/examples/expo` an Expo app with phone sign-in and a Node server whose code the README's Expo / React Native section quotes. Each one's `test/` signs in through the running server against the Firebase emulators (`pnpm test:example nestjs`, `pnpm test:example expo`). When adding features:
+The `/examples/nextjs` directory contains a working Next.js integration, `/examples/nestjs` a NestJS backend with Firestore whose code the README's NestJS section quotes, and `/examples/expo` an Expo app with phone sign-in and a Node server whose code the README's Expo / React Native section quotes. The NestJS and Expo examples' `test/` folders sign in through the running server against the Firebase emulators (`pnpm test:example nestjs`, `pnpm test:example expo`). When adding features:
 
 - Update the example if your changes affect integration
 - Ensure the example still works after your changes
