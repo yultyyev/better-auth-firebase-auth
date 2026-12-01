@@ -358,7 +358,7 @@ firebaseAuthPlugin({
 
 ## NestJS
 
-The plugin works in a NestJS backend. Mount Better Auth with [`@thallesp/nestjs-better-auth`](https://github.com/ThallesP/nestjs-better-auth), the integration Better Auth's [NestJS guide](https://www.better-auth.com/docs/integrations/nestjs) uses. [`examples/nestjs`](./examples/nestjs) is the full app, with Firestore as Better Auth's database through [`better-auth-firestore`](https://github.com/yultyyev/better-auth-firestore). On every PR, CI installs this package's tarball into it and signs in through Nest against the Firebase emulators.
+The plugin works in a NestJS backend. Mount Better Auth with [`@thallesp/nestjs-better-auth`](https://github.com/ThallesP/nestjs-better-auth), the integration Better Auth's [NestJS guide](https://www.better-auth.com/docs/integrations/nestjs) uses. [`examples/nestjs`](./examples/nestjs) is the full app, with Firestore as Better Auth's database through [`better-auth-firestore`](https://github.com/yultyyev/better-auth-firestore). On pull requests to `main`, CI installs this package's tarball into it and signs in through Nest against the Firebase emulators.
 
 ```bash
 npm install better-auth-firebase-auth better-auth firebase firebase-admin @thallesp/nestjs-better-auth
@@ -404,7 +404,7 @@ Things to know:
 
 - **CORS:** on Express, `AuthModule` turns on CORS with credentials for the `trustedOrigins` across the whole Nest app, not only Better Auth's routes. Pass `disableTrustedOriginsCors: true` to `AuthModule.forRoot` to set up CORS yourself.
 - **Cookies:** the session cookie is `SameSite=Lax`, so the browser sends it back only when the frontend and the Nest app share a site (for example `app.example.com` and `api.example.com`, or two ports on `localhost`). See Better Auth's [cookie options](https://www.better-auth.com/docs/concepts/cookies) for other setups.
-- **Module format:** the example uses the ES module layout `nest new` creates on Nest 12. A CommonJS Nest project works the same way without the `.js` in relative imports, since Node loads these ES module packages through `require`.
+- **Module format:** the example uses the ES module layout `nest new` creates on Nest 12. These packages ship only ES modules, and a CommonJS Nest project loads them through Node's `require` of ES modules. It needs TypeScript's `"module": "nodenext"` (older resolution can't find the `/server` export), no `.js` in relative imports, and `bootstrap()` instead of the top-level `await bootstrap()`. `@thallesp/nestjs-better-auth` requires Node 22.22.1 or later.
 
 ---
 
