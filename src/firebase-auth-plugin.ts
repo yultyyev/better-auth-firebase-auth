@@ -517,16 +517,6 @@ export const createOrUpdateUser = async (
 	};
 };
 
-const getFirebaseApp = async (
-	firebaseConfig: FirebaseOptions,
-): Promise<any> => {
-	const firebaseApp = await import("firebase/app");
-	const apps = firebaseApp.getApps();
-	return apps.length === 0
-		? firebaseApp.initializeApp(firebaseConfig, "better-auth-firebase")
-		: apps[0];
-};
-
 /** The codes Node and bundlers give an import of a package that isn't installed. */
 const MODULE_NOT_FOUND_CODES = new Set([
 	"ERR_MODULE_NOT_FOUND",
@@ -535,20 +525,49 @@ const MODULE_NOT_FOUND_CODES = new Set([
 
 /**
  * `firebase` is an optional peer dependency, so package managers don't
- * install it. A server that uses it would otherwise start and then fail every
- * request that needs it, so a missing package fails startup instead. Other
- * load errors are left to the requests, which log them.
+ * install it. A failed import of it that means the package is missing becomes
+ * an error naming the package; any other error is returned as it is.
+ */
+const firebaseLoadError = (error: unknown): unknown => {
+	const code = (error as { code?: unknown } | null)?.code;
+	return typeof code === "string" && MODULE_NOT_FOUND_CODES.has(code)
+		? new Error(
+				"[better-auth-firebase-auth] firebaseConfig is set, so the plugin needs the `firebase` package for server-side sign-in, password reset and overrideEmailPasswordFlow, but it isn't installed. Install it in the app that runs the server: npm install firebase",
+				{ cause: error },
+			)
+		: error;
+};
+
+const getFirebaseApp = async (
+	firebaseConfig: FirebaseOptions,
+): Promise<any> => {
+	// In a try, bundlers treat the import as optional, as package.json does,
+	// instead of failing the build of a server that never sets firebaseConfig.
+	let firebaseApp: typeof import("firebase/app");
+	try {
+		firebaseApp = await import("firebase/app");
+	} catch (error) {
+		throw firebaseLoadError(error);
+	}
+	const apps = firebaseApp.getApps();
+	return apps.length === 0
+		? firebaseApp.initializeApp(firebaseConfig, "better-auth-firebase")
+		: apps[0];
+};
+
+/**
+ * A server that uses `firebase` but doesn't have it would start and then fail
+ * every request that needs it, so a missing package fails startup instead.
+ * Other load errors are left to the requests, which log them.
  */
 const assertFirebaseInstalled = async (): Promise<void> => {
 	try {
 		await import("firebase/app");
+		await import("firebase/auth");
 	} catch (error) {
-		const code = (error as { code?: unknown } | null)?.code;
-		if (typeof code === "string" && MODULE_NOT_FOUND_CODES.has(code)) {
-			throw new Error(
-				"[better-auth-firebase-auth] firebaseConfig is set, so the plugin needs the `firebase` package for server-side sign-in, password reset and overrideEmailPasswordFlow, but it isn't installed. Install it in the app that runs the server: npm install firebase",
-				{ cause: error },
-			);
+		const loadError = firebaseLoadError(error);
+		if (loadError !== error) {
+			throw loadError;
 		}
 	}
 };
