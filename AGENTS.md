@@ -155,7 +155,7 @@ import { createAuthMiddleware } from "better-auth/api";
 hooks: {
 	before: [
 		{
-			matcher: (context) => context.path.startsWith("/sign-in/email"),
+			matcher: (context) => context.path === "/sso/register",
 			handler: createAuthMiddleware(async (ctx) => {
 				// Implementation
 				return { context: ctx };
@@ -183,14 +183,14 @@ if (!token) {
 
 ## Important Constraints
 
-- When `serverSideOnly: true`, endpoints are NOT registered
+- When `serverSideOnly: true`, none of the `/firebase-auth/*` endpoints are registered (the `overrideEmailPasswordFlow` email routes still are)
 - When `serverSideOnly: true`, client plugin returns empty object from `getActions`
 - When `useClientSideTokens: false`, `firebaseConfig` is required
 - When `overrideEmailPasswordFlow: true`, `firebaseConfig` is required
-- All endpoints should be conditionally registered based on `serverSideOnly` flag
+- All `/firebase-auth/*` endpoints should be conditionally registered based on `serverSideOnly` flag
 - Password reset requires Firebase Client SDK (needs `firebaseConfig`)
-- Hooks intercept Better Auth's `/sign-in/email` and `/sign-up/email` endpoints when `overrideEmailPasswordFlow: true`
-- Those hooks answer the request themselves: Better Auth sends a before hook's return value (anything but `{ context }`) as the response, so they return `ctx.json(result)`, never `{ response }`. Better Auth 1.5 drops the response headers of a before hook that answers, so these routes set no session cookie there; `src/firebase-auth-plugin.emulator.test.ts` pins that with `expectKnownBug`
+- `overrideEmailPasswordFlow: true` registers endpoints keyed `signInEmail` and `signUpEmail`, which replace Better Auth's `/sign-in/email` and `/sign-up/email` (plugin endpoints win over core ones with the same key)
+- Keep them endpoints, not before hooks: a before hook that answers a request skips the route's middleware (Better Auth's `formCsrfMiddleware`) and other plugins' after hooks (two-factor). Inside them, keep Better Auth's own rules for these routes (`disableSignUp`, `requireEmailVerification`); `src/firebase-auth-plugin.emulator.test.ts` checks each rule, two-factor and cross-site form posts
 - `overrideEmailPasswordFlow` and `serverSideOnly` need Better Auth 1.6+ (README says so); the plugin's own endpoints work on 1.5. The peer floor stays `>=1.5.0` until the next major drops 1.5 (`docs/backlog/drop-better-auth-1-5.md`)
 
 ## Code Style

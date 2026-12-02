@@ -291,7 +291,7 @@ await authClient.signInWithEmail({
 
 ### Override Better Auth email/password flow
 
-Route Better Auth's built-in `/sign-in/email` and `/sign-up/email` endpoints through Firebase:
+Replace Better Auth's built-in `/sign-in/email` and `/sign-up/email` with versions that check the password with Firebase:
 
 ```ts
 firebaseAuthPlugin({
@@ -302,6 +302,13 @@ firebaseAuthPlugin({
 ```
 
 This needs Better Auth 1.6 or later. On 1.5 these routes set no session cookie, so the user stays signed out; the plugin's own sign-in endpoints work on 1.5. On 1.6 and later, these routes answer `{ user, session }`, the same shape as the plugin's own endpoints, and set the session cookie. Sign-up stores `name` on the user. `auth.api.signInEmail()` returns `{ user, session }` as well.
+
+Better Auth's rules for these routes still apply:
+
+- `emailAndPassword.disableSignUp` refuses sign-up before Firebase creates a user.
+- With `emailAndPassword.requireEmailVerification`, an email Firebase hasn't verified can't sign in (`EMAIL_NOT_VERIFIED`), and sign-up succeeds with `session: null`.
+- With the `twoFactor` plugin, a user with two-factor on gets its second-factor step instead of a session.
+- Better Auth's form CSRF check refuses cross-site form posts.
 
 ---
 
@@ -345,7 +352,7 @@ await authClient.confirmPasswordReset({ oobCode, newPassword: "newpass123" });
 
 ## Server-side only mode
 
-When `serverSideOnly: true`, no endpoints are registered. Auth runs entirely through hooks, so like `overrideEmailPasswordFlow` it needs Better Auth 1.6 or later:
+When `serverSideOnly: true`, none of the plugin's `/firebase-auth/*` endpoints are registered. With `overrideEmailPasswordFlow`, users sign in through Better Auth's email routes, which the plugin replaces as above, so like `overrideEmailPasswordFlow` it needs Better Auth 1.6 or later:
 
 ```ts
 firebaseAuthPlugin({
@@ -415,8 +422,8 @@ Things to know:
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `useClientSideTokens` | `boolean` | `true` | Client obtains Firebase token; server only verifies. |
-| `overrideEmailPasswordFlow` | `boolean` | `false` | Intercept Better Auth email routes and route through Firebase. Needs Better Auth 1.6+. |
-| `serverSideOnly` | `boolean` | `false` | Register no endpoints; use hooks only. Needs Better Auth 1.6+. |
+| `overrideEmailPasswordFlow` | `boolean` | `false` | Replace Better Auth's email routes with ones that check the password with Firebase; Better Auth's rules for them still apply. Needs Better Auth 1.6+. |
+| `serverSideOnly` | `boolean` | `false` | Register none of the `/firebase-auth/*` endpoints. Needs Better Auth 1.6+. |
 | `firebaseAdminAuth` | `Auth` | `getAuth()` | Firebase Admin Auth instance. |
 | `firebaseConfig` | `FirebaseOptions` | — | Required for server-side mode, password reset, and `overrideEmailPasswordFlow`. |
 | `sessionExpiresInDays` | `number` | `7` | Better Auth session lifetime. |
