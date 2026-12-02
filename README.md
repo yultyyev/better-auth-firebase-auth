@@ -538,7 +538,7 @@ Yes, but they serve different purposes. Better Auth's `phoneNumber` plugin manag
 
 ## Example Project
 
-See the [minimal Next.js example](./examples/minimal) for a complete working setup. The example README explains build-time defaults so `next build` works without a full `.env`.
+See the [minimal Next.js example](./examples/nextjs) for a complete working setup. The example README explains build-time defaults so `next build` works without a full `.env`.
 
 ---
 
