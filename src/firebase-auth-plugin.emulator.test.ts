@@ -7,12 +7,12 @@
 // Run with `pnpm test:emulator`, which starts the emulator.
 
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { inspect } from "node:util";
+import { twoFactor } from "better-auth/plugins";
 import { getTestInstance } from "better-auth/test";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
 	oobCodeFor,
 	PROJECT_ID,
@@ -37,37 +37,6 @@ const firebaseConfig = {
 
 const SESSION_COOKIE = "better-auth.session_token=";
 
-/** The installed Better Auth version, which CI's compat job swaps per run. */
-const BETTER_AUTH_VERSION: string = JSON.parse(
-	readFileSync(
-		new URL("../node_modules/better-auth/package.json", import.meta.url),
-		"utf8",
-	),
-).version;
-
-/**
- * Better Auth 1.5 drops the response headers of a before hook that answers
- * the request; 1.6 and later keep them.
- */
-const HOOK_RESPONSE_HEADERS_DROPPED = BETTER_AUTH_VERSION.startsWith("1.5.");
-
-/**
- * Pins a known plugin bug. `check` is the assertion the fixed plugin passes,
- * so it must fail while the bug stands. Once a fix makes it pass, this
- * throws: replace the call with the plain assertion.
- */
-const expectKnownBug = async (bug: string, check: () => unknown) => {
-	try {
-		await check();
-	} catch (error) {
-		if ((error as Error | undefined)?.name === "AssertionError") return;
-		throw error;
-	}
-	throw new Error(
-		`Known bug fixed: ${bug}. Replace expectKnownBug with its assertion.`,
-	);
-};
-
 const uniqueEmail = (label: string) => `${label}-${randomUUID()}@example.test`;
 
 const uniquePhoneNumber = () =>
@@ -81,7 +50,12 @@ type SignInBody = { user: { id: string; email: string } };
  */
 const startAuth = async (
 	options: Parameters<typeof firebaseAuthPlugin>[0] = {},
-	betterAuthOptions: Record<string, unknown> = {},
+	{
+		plugins = [],
+		...betterAuthOptions
+	}: Record<string, unknown> & {
+		plugins?: unknown[];
+	} = {},
 ) => {
 	const logs: string[] = [];
 	const { auth } = await getTestInstance(
@@ -98,6 +72,7 @@ const startAuth = async (
 					firebaseConfig,
 					...options,
 				}),
+				...(plugins as any[]),
 			],
 		},
 		{ disableTestUser: true },
@@ -113,6 +88,29 @@ const startAuth = async (
 				body: JSON.stringify(body),
 			}),
 		);
+
+	/** A form post, as an HTML form sends it, with only the given headers. */
+	const postForm = (
+		path: string,
+		fields: Record<string, string>,
+		headers: Record<string, string>,
+	) =>
+		auth.handler(
+			new Request(`${baseURL}/api/auth${path}`, {
+				method: "POST",
+				headers: {
+					"content-type": "application/x-www-form-urlencoded",
+					...headers,
+				},
+				body: new URLSearchParams(fields).toString(),
+			}),
+		);
+
+	/** The session rows of the user with this email, if it exists. */
+	const sessionsOf = async (email: string) => {
+		const found = await context.internalAdapter.findUserByEmail(email);
+		return found ? context.internalAdapter.listSessions(found.user.id) : [];
+	};
 
 	/** get-session with the cookie alone: getTestInstance also installs bearer(). */
 	const getSession = async (cookie: string) => {
@@ -188,45 +186,6 @@ const startAuth = async (
 	};
 
 	/**
-	 * expectSignedIn for Better Auth's own /sign-up/email and /sign-in/email,
-	 * which the plugin answers from a before hook. Known bug pinned on Better
-	 * Auth 1.5: the response sets no session cookie, so the user stays signed
-	 * out (the symptom PR #13 fixed for the plugin's endpoints). 1.5 drops the
-	 * response headers of a before hook that answers the request, and copies
-	 * the request's headers onto that answer instead; over real HTTP the
-	 * request's Content-Length then cuts the body short too, which this
-	 * in-process test can't see.
-	 */
-	const expectSignedInThroughHook = async (res: Response, uid: string) => {
-		if (!HOOK_RESPONSE_HEADERS_DROPPED) {
-			return expectSignedIn(res, uid);
-		}
-		const text = await res.text();
-		expect(res.status, text).toBe(200);
-		const body = JSON.parse(text) as SignInBody & {
-			session: { token: string };
-		};
-		await expectKnownBug(
-			"Better Auth 1.5 drops the session cookie the hooks set",
-			() =>
-				expect(
-					res.headers
-						.getSetCookie()
-						.some((cookie) => cookie.startsWith(SESSION_COOKIE)),
-				).toBe(true),
-		);
-		// Without the cookie, check the session the sign-in created.
-		const session = await context.internalAdapter.findSession(
-			body.session?.token ?? "",
-		);
-		expect(session?.user.id, "no session row for the sign-in").toBe(
-			body.user?.id,
-		);
-		const user = await expectRows(body.user.id, uid);
-		return { body, userId: body.user.id, user };
-	};
-
-	/**
 	 * Checks a refusal: the status and the plugin's fixed message, no session
 	 * cookie, and none of Firebase's own error text, which can name the project
 	 * or tell why a token or password failed. That stays in the server log.
@@ -253,10 +212,11 @@ const startAuth = async (
 		context,
 		logs,
 		post,
+		postForm,
+		sessionsOf,
 		getSession,
 		firebaseAccounts,
 		expectSignedIn,
-		expectSignedInThroughHook,
 		expectRefused,
 	};
 };
@@ -400,16 +360,11 @@ describe("overrideEmailPasswordFlow", () => {
 		});
 		const firebaseUser = await adminAuth.getUserByEmail(email);
 		expect(firebaseUser.displayName).toBe("Override User");
-		const signedUp = await app.expectSignedInThroughHook(
-			signUp,
-			firebaseUser.uid,
-		);
-		if (!HOOK_RESPONSE_HEADERS_DROPPED) {
-			expect(signUp.headers.getSetCookie()).toHaveLength(2);
-		}
+		const signedUp = await app.expectSignedIn(signUp, firebaseUser.uid);
+		expect(signUp.headers.getSetCookie()).toHaveLength(2);
 		expect(signedUp.user.name).toBe("Override User");
 
-		const signedIn = await app.expectSignedInThroughHook(
+		const signedIn = await app.expectSignedIn(
 			await app.post("/sign-in/email", { email, password }),
 			firebaseUser.uid,
 		);
@@ -441,6 +396,26 @@ describe("overrideEmailPasswordFlow", () => {
 		const [account] = await app.firebaseAccounts(uid);
 		expect(account?.userId).toBe(result.user.id);
 	});
+
+	it.each(["/sign-in/email", "/sign-up/email"])(
+		"answers a %s request without a body with 400",
+		async (path) => {
+			const app = await startAuth({ overrideEmailPasswordFlow: true });
+			for (const body of [undefined, "null"]) {
+				const res = await app.auth.handler(
+					new Request(`http://localhost:3000/api/auth${path}`, {
+						method: "POST",
+						headers: {
+							"content-type": "application/json",
+							origin: "http://localhost:3000",
+						},
+						body,
+					}),
+				);
+				await app.expectRefused(res, 400, "email and password are required");
+			}
+		},
+	);
 
 	it("refuses a second sign-up for an email Firebase already has", async () => {
 		const app = await startAuth({ overrideEmailPasswordFlow: true });
@@ -503,12 +478,366 @@ describe("serverSideOnly", () => {
 			name: "Server Only",
 		});
 		const { uid } = await adminAuth.getUserByEmail(email);
-		const signedUp = await app.expectSignedInThroughHook(signUp, uid);
-		const signedIn = await app.expectSignedInThroughHook(
+		const signedUp = await app.expectSignedIn(signUp, uid);
+		const signedIn = await app.expectSignedIn(
 			await app.post("/sign-in/email", { email, password }),
 			uid,
 		);
 		expect(signedIn.userId).toBe(signedUp.userId);
+	});
+});
+
+describe("overrideEmailPasswordFlow keeps Better Auth's email-route rules", () => {
+	const override = { overrideEmailPasswordFlow: true };
+	// Better Auth skips its origin and form CSRF checks in tests unless told
+	// not to; a production app runs them.
+	const withOriginChecks = { advanced: { disableOriginCheck: false } };
+
+	/** Whether the Auth emulator has a user with this email. */
+	const firebaseHasUser = (email: string) =>
+		adminAuth.getUserByEmail(email).then(
+			() => true,
+			(error: { code?: string }) => {
+				if (error.code === "auth/user-not-found") return false;
+				throw error;
+			},
+		);
+
+	it("refuses sign-up under disableSignUp before Firebase creates a user", async () => {
+		const app = await startAuth(override, {
+			emailAndPassword: { enabled: true, disableSignUp: true },
+		});
+		const email = uniqueEmail("sign-up-disabled");
+
+		await app.expectRefused(
+			await app.post("/sign-up/email", {
+				email,
+				password: "override-password",
+				name: "Nobody",
+			}),
+			400,
+			"Email and password sign up is not enabled",
+		);
+		expect(await firebaseHasUser(email)).toBe(false);
+		expect(await app.context.internalAdapter.findUserByEmail(email)).toBeNull();
+	});
+
+	it("refuses sign-in for a Firebase user without a Better Auth user under disableSignUp", async () => {
+		const app = await startAuth(override, {
+			emailAndPassword: { enabled: true, disableSignUp: true },
+		});
+		// Firebase-side sign-up stays open, so this Firebase user can exist.
+		const { email, password } = await signUpWithEmail(
+			uniqueEmail("no-local-user"),
+		);
+
+		await app.expectRefused(
+			await app.post("/sign-in/email", { email, password }),
+			401,
+			"Invalid email or password",
+		);
+		expect(await app.context.internalAdapter.findUserByEmail(email)).toBeNull();
+	});
+
+	it("signs in an existing user under disableSignUp", async () => {
+		const app = await startAuth(override, {
+			emailAndPassword: { enabled: true, disableSignUp: true },
+		});
+		const { email, password, uid } = await signUpWithEmail(
+			uniqueEmail("existing-user"),
+		);
+		await adminAuth.updateUser(uid, { emailVerified: true });
+		// createUser's second parameter differs across Better Auth versions.
+		await (
+			app.context.internalAdapter.createUser as (
+				user: Record<string, unknown>,
+			) => Promise<unknown>
+		)({ email, name: "Existing User", emailVerified: true });
+
+		await app.expectSignedIn(
+			await app.post("/sign-in/email", { email, password }),
+			uid,
+		);
+	});
+
+	it("refuses an unverified email's sign-in under requireEmailVerification", async () => {
+		const app = await startAuth(override, {
+			emailAndPassword: { enabled: true, requireEmailVerification: true },
+		});
+		const { email, password } = await signUpWithEmail(
+			uniqueEmail("unverified"),
+		);
+
+		await app.expectRefused(
+			await app.post("/sign-in/email", { email, password }),
+			403,
+			"Email not verified",
+		);
+		expect(await app.sessionsOf(email)).toEqual([]);
+	});
+
+	it("signs in a verified email under requireEmailVerification", async () => {
+		const app = await startAuth(override, {
+			emailAndPassword: { enabled: true, requireEmailVerification: true },
+		});
+		const { email, password, uid } = await signUpWithEmail(
+			uniqueEmail("verified"),
+		);
+		await adminAuth.updateUser(uid, { emailVerified: true });
+
+		await app.expectSignedIn(
+			await app.post("/sign-in/email", { email, password }),
+			uid,
+		);
+	});
+
+	it("signs up without a session or a verification email under requireEmailVerification", async () => {
+		const sendVerificationEmail = vi.fn();
+		const app = await startAuth(override, {
+			emailAndPassword: { enabled: true, requireEmailVerification: true },
+			emailVerification: { sendOnSignUp: true, sendVerificationEmail },
+		});
+		const email = uniqueEmail("sign-up-unverified");
+
+		const res = await app.post("/sign-up/email", {
+			email,
+			password: "override-password",
+			name: "New User",
+		});
+		const text = await res.text();
+		expect(res.status, text).toBe(200);
+		expect(JSON.parse(text)).toMatchObject({ user: { email }, session: null });
+		expect(
+			res.headers
+				.getSetCookie()
+				.filter((cookie) => cookie.startsWith(SESSION_COOKIE)),
+		).toEqual([]);
+		expect(await firebaseHasUser(email)).toBe(true);
+		expect(await app.sessionsOf(email)).toEqual([]);
+		// Neither Better Auth's nor Firebase's verification email goes out.
+		expect(sendVerificationEmail).not.toHaveBeenCalled();
+		await expect(oobCodeFor(email, "VERIFY_EMAIL")).rejects.toThrow(
+			/no VERIFY_EMAIL code/,
+		);
+	});
+
+	it("signs in under requireEmailVerification after Better Auth's own email verification", async () => {
+		const sendVerificationEmail = vi.fn();
+		const app = await startAuth(override, {
+			emailAndPassword: { enabled: true, requireEmailVerification: true },
+			emailVerification: { sendVerificationEmail },
+		});
+		const { email, password, uid } = await signUpWithEmail(
+			uniqueEmail("better-auth-verified"),
+		);
+		// Firebase hasn't verified the address, so the first sign-in is refused.
+		await app.expectRefused(
+			await app.post("/sign-in/email", { email, password }),
+			403,
+			"Email not verified",
+		);
+
+		// The app asks Better Auth to email a link, and the user opens it.
+		const sent = await app.post("/send-verification-email", { email });
+		expect(sent.status, await sent.clone().text()).toBe(200);
+		const token = sendVerificationEmail.mock.calls[0]?.[0]?.token as string;
+		const verified = await app.auth.handler(
+			new Request(
+				`http://localhost:3000/api/auth/verify-email?token=${encodeURIComponent(token)}`,
+			),
+		);
+		expect(verified.status, await verified.clone().text()).toBe(200);
+
+		const { user } = await app.expectSignedIn(
+			await app.post("/sign-in/email", { email, password }),
+			uid,
+		);
+		// The token's email_verified: false doesn't undo Better Auth's check.
+		expect(user.emailVerified).toBe(true);
+	});
+
+	it("refuses sign-in under requireEmailVerification when the Firebase email changed to an unverified one", async () => {
+		const app = await startAuth(override, {
+			emailAndPassword: { enabled: true, requireEmailVerification: true },
+		});
+		const { email, password, uid } = await signUpWithEmail(
+			uniqueEmail("verified-before"),
+		);
+		await adminAuth.updateUser(uid, { emailVerified: true });
+		await app.expectSignedIn(
+			await app.post("/sign-in/email", { email, password }),
+			uid,
+		);
+		// The Better Auth user keeps its verified address; the new one isn't.
+		const changed = uniqueEmail("changed-unverified");
+		await adminAuth.updateUser(uid, { email: changed, emailVerified: false });
+		const sessionsBefore = (await app.sessionsOf(email)).length;
+
+		await app.expectRefused(
+			await app.post("/sign-in/email", { email: changed, password }),
+			403,
+			"Email not verified",
+		);
+		expect(await app.sessionsOf(email)).toHaveLength(sessionsBefore);
+	});
+
+	it("signs up without a session under autoSignIn: false", async () => {
+		const app = await startAuth(override, {
+			emailAndPassword: { enabled: true, autoSignIn: false },
+		});
+		const email = uniqueEmail("no-auto-sign-in");
+
+		const res = await app.post("/sign-up/email", {
+			email,
+			password: "override-password",
+			name: "New User",
+		});
+		const text = await res.text();
+		expect(res.status, text).toBe(200);
+		expect(JSON.parse(text)).toMatchObject({ user: { email }, session: null });
+		expect(
+			res.headers
+				.getSetCookie()
+				.filter((cookie) => cookie.startsWith(SESSION_COOKIE)),
+		).toEqual([]);
+		expect(await firebaseHasUser(email)).toBe(true);
+		expect(await app.sessionsOf(email)).toEqual([]);
+	});
+
+	it("leaves the plugin's own /firebase-auth endpoints outside these rules, and serverSideOnly closes them", async () => {
+		const rules = {
+			emailAndPassword: { enabled: true, requireEmailVerification: true },
+		};
+		const { idToken, uid } = await signUpWithEmail(uniqueEmail("own-endpoint"));
+
+		const open = await startAuth(override, rules);
+		await open.expectSignedIn(
+			await open.post("/firebase-auth/sign-in-with-email", { idToken }),
+			uid,
+		);
+
+		const closed = await startAuth(
+			{ ...override, serverSideOnly: true },
+			rules,
+		);
+		const res = await closed.post("/firebase-auth/sign-in-with-email", {
+			idToken,
+		});
+		expect(res.status).toBe(404);
+	});
+
+	/**
+	 * The cookies a browser keeps after applying these Set-Cookie headers in
+	 * order, as a cookie header.
+	 */
+	const cookiesKept = (setCookies: string[]) => {
+		const jar = new Map<string, string>();
+		for (const header of setCookies) {
+			const [pair = "", ...attributes] = header.split(";");
+			const name = pair.slice(0, pair.indexOf("=")).trim();
+			const value = pair.slice(pair.indexOf("=") + 1);
+			const expired = attributes.some((attribute) => {
+				const [key = "", setting = ""] = attribute.trim().split("=");
+				return (
+					(key.toLowerCase() === "max-age" && Number(setting) <= 0) ||
+					(key.toLowerCase() === "expires" && Date.parse(setting) <= Date.now())
+				);
+			});
+			if (expired || value === "") jar.delete(name);
+			else jar.set(name, value);
+		}
+		return [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
+	};
+
+	it("answers a user with two-factor on with the second-factor step, not a session", async () => {
+		// The cookie cache adds a session_data cookie that must not outlive the
+		// session the second-factor step deletes.
+		const app = await startAuth(override, {
+			plugins: [twoFactor()],
+			session: { cookieCache: { enabled: true } },
+		});
+		const { email, password, uid } = await signUpWithEmail(
+			uniqueEmail("two-factor"),
+		);
+		const first = await app.expectSignedIn(
+			await app.post("/sign-in/email", { email, password }),
+			uid,
+		);
+		await app.context.internalAdapter.updateUser(first.userId, {
+			twoFactorEnabled: true,
+		});
+		const sessionsBefore = (await app.sessionsOf(email)).length;
+
+		const res = await app.post("/sign-in/email", { email, password });
+		const text = await res.text();
+		expect(res.status, text).toBe(200);
+		expect(JSON.parse(text)).toMatchObject({ twoFactorRedirect: true });
+		expect(await app.sessionsOf(email)).toHaveLength(sessionsBefore);
+		// What a browser keeps from this response opens no session.
+		const kept = cookiesKept(res.headers.getSetCookie());
+		expect(kept).toMatch(/two_factor=/);
+		expect(await app.getSession(kept)).toBeNull();
+	});
+
+	it.each(["/sign-up/email", "/sign-in/email"])(
+		"refuses a cross-site form post to %s",
+		async (path) => {
+			const app = await startAuth(override, withOriginChecks);
+			// Sign-in needs an existing user, signed in once from the app's own
+			// origin; sign-up must not create one.
+			const email = uniqueEmail("cross-site");
+			const password = "override-password";
+			if (path === "/sign-in/email") {
+				const { uid } = await signUpWithEmail(email, password);
+				await app.expectSignedIn(
+					await app.post("/sign-in/email", { email, password }),
+					uid,
+				);
+			}
+			const sessionsBefore = (await app.sessionsOf(email)).length;
+
+			const res = await app.postForm(
+				path,
+				{ email, password, name: "Cross Site" },
+				{
+					origin: "https://attacker.example",
+					"sec-fetch-site": "cross-site",
+					"sec-fetch-mode": "navigate",
+					"sec-fetch-dest": "document",
+				},
+			);
+			expect(res.status, await res.clone().text()).toBe(403);
+			expect(
+				res.headers
+					.getSetCookie()
+					.filter((cookie) => cookie.startsWith(SESSION_COOKIE)),
+			).toEqual([]);
+			expect(await app.sessionsOf(email)).toHaveLength(sessionsBefore);
+			if (path === "/sign-up/email") {
+				expect(await firebaseHasUser(email)).toBe(false);
+			}
+		},
+	);
+
+	it("signs in from a same-origin form post", async () => {
+		const app = await startAuth(override, withOriginChecks);
+		const { email, password, uid } = await signUpWithEmail(
+			uniqueEmail("same-origin-form"),
+		);
+
+		await app.expectSignedIn(
+			await app.postForm(
+				"/sign-in/email",
+				{ email, password },
+				{
+					origin: "http://localhost:3000",
+					"sec-fetch-site": "same-origin",
+					"sec-fetch-mode": "navigate",
+					"sec-fetch-dest": "document",
+				},
+			),
+			uid,
+		);
 	});
 });
 
