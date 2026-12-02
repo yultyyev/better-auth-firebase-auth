@@ -122,6 +122,7 @@ console.log('    ok  require("better-auth-firebase-auth")');
 EOF
 
 cat > "$CONSUMER/consumer.ts" <<'EOF'
+import { createAuthClient } from "better-auth/client";
 import {
 	extractOobCodeFromUrl,
 	firebaseAuthClientPlugin,
@@ -168,6 +169,16 @@ export const authResponse: AuthResponse = {
 export const badOptions: FirebaseAuthPluginOptions = { sessionExpiresInDays: "7" };
 // @ts-expect-error valid is a boolean, not a string.
 export const badResponse: VerifyPasswordResetCodeResponse = { valid: "yes", email: "" };
+
+// The client plugin must keep its own type inside createAuthClient: a `never`
+// session fails the plain assignment, an `any` one the @ts-expect-error.
+const authClient = createAuthClient({ plugins: [firebaseAuthClientPlugin()] });
+export const sessionUserId: string = authClient.$Infer.Session.user.id;
+// @ts-expect-error user.id is a string, not a number.
+export const badSessionUserId: number = authClient.$Infer.Session.user.id;
+export const phoneSignIn = authClient.signInWithPhone({ idToken: "id-token" });
+// @ts-expect-error actions resolve to { data, error }, not the bare response.
+export const badPhoneSignIn: Promise<AuthResponse> = authClient.signInWithPhone({ idToken: "id-token" });
 EOF
 
 write_tsconfig() {

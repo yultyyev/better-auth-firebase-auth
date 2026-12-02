@@ -331,9 +331,12 @@ await authClient.sendPasswordReset({ email: "user@example.com" });
 // 2. Extract the code Firebase appended to the URL
 import { extractOobCodeFromUrl } from "better-auth-firebase-auth/client";
 const oobCode = extractOobCodeFromUrl(); // reads ?oobCode= from current URL
+if (!oobCode) throw new Error("No reset code in the URL");
 
 // 3. Optionally verify the code and pre-fill the email
-const { email } = await authClient.verifyPasswordResetCode({ oobCode });
+// (like every Better Auth client call, each action resolves to { data, error })
+const { data } = await authClient.verifyPasswordResetCode({ oobCode });
+const email = data?.email;
 
 // 4. Confirm new password
 await authClient.confirmPasswordReset({ oobCode, newPassword: "newpass123" });
