@@ -458,7 +458,7 @@ Both approaches add phone authentication to a Better Auth app. The right choice 
 
 ## Better Auth Compatibility
 
-One build of the plugin supports every Better Auth release since 1.5. The plugin detects at runtime how the installed version keys accounts, and CI runs the test suite against 1.5, 1.6, 1.7.2, and the latest 1.7 release.
+One build of the plugin supports every Better Auth release since 1.5. The plugin detects at runtime how the installed version keys accounts, and CI runs the test suite, including every sign-in method against the Firebase Auth emulator, on 1.5, 1.6, 1.7.2, and the latest 1.7 release.
 
 | Better Auth | Status |
 |---|---|

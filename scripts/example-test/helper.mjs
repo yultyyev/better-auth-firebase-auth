@@ -1,4 +1,5 @@
-// Shared integration-test helper for examples/*.
+// Shared integration-test helper for examples/* and the plugin's own emulator
+// tests (src/*.emulator.test.ts).
 //
 // Each example's test/ boots the example the way a user runs it and drives a
 // real sign-in against the Firebase Auth and Firestore emulators:
@@ -8,6 +9,9 @@
 //                      file:../.., builds, and starts it with `pnpm start`.
 //   signUpWithEmail()  mints a Firebase ID token from the Auth emulator.
 //   signInWithPhone()  same, reading the SMS code from the emulator.
+//   signInWithGoogle() same, through the emulator's fake Google sign-in.
+//   oobCodeFor(email)  reads the action code (password reset, ...) the
+//                      emulator "emailed" to an address.
 //   expectSignInFlow() posts the token to the plugin's endpoint and checks the
 //                      session cookie, get-session, the Firestore documents
 //                      and sign-out.
@@ -38,7 +42,6 @@ const PACKAGE_NAME = "better-auth-firebase-auth";
 export const PROJECT_ID =
 	process.env.GCLOUD_PROJECT ?? "demo-better-auth-example";
 const AUTH_HOST = requiredEnv("FIREBASE_AUTH_EMULATOR_HOST");
-const FIRESTORE_HOST = requiredEnv("FIRESTORE_EMULATOR_HOST");
 const IDENTITY = `http://${AUTH_HOST}/identitytoolkit.googleapis.com/v1`;
 const API_KEY = "fake-api-key"; // the emulator accepts any key
 
@@ -46,7 +49,7 @@ function requiredEnv(name) {
 	const value = process.env[name];
 	if (!value) {
 		throw new Error(
-			`${name} is not set. Run the test through scripts/example-test/run.sh, which starts the emulators.`,
+			`${name} is not set. Run the test through scripts/example-test/run.sh (pnpm test:example or pnpm test:emulator), which starts the emulators.`,
 		);
 	}
 	return value;
@@ -252,16 +255,67 @@ async function identity(method, body) {
 	return json;
 }
 
-/** Creates an email/password user in the Auth emulator; returns its ID token. */
+/**
+ * Creates an email/password user in the Auth emulator; returns its ID token.
+ * Its email is unverified, as after a real sign-up.
+ */
 export async function signUpWithEmail(
 	email = `user-${Date.now()}@example.test`,
+	password = "example-test-password",
 ) {
 	const { idToken, localId } = await identity("accounts:signUp", {
 		email,
-		password: "example-test-password",
+		password,
+		returnSecureToken: true,
+	});
+	return { idToken, uid: localId, email, password };
+}
+
+/**
+ * Signs in with Google through the Auth emulator's fake identity provider;
+ * returns the Firebase ID token. Google vouches for the email, so the token's
+ * `email_verified` is true. The same email always gets the same Firebase user.
+ */
+export async function signInWithGoogle(
+	email = `google-${Date.now()}@example.test`,
+	{ name = "Google User", picture = "https://example.test/photo.png" } = {},
+) {
+	const { idToken, localId } = await identity("accounts:signInWithIdp", {
+		// The emulator takes the IdP's claims as plain JSON instead of a signed
+		// Google ID token.
+		postBody: new URLSearchParams({
+			id_token: JSON.stringify({
+				sub: `google-${email}`,
+				email,
+				email_verified: true,
+				name,
+				picture,
+			}),
+			providerId: "google.com",
+		}).toString(),
+		requestUri: "http://localhost",
 		returnSecureToken: true,
 	});
 	return { idToken, uid: localId, email };
+}
+
+/**
+ * Returns the newest action code the Auth emulator "emailed" to `email`, as
+ * `{ oobCode, oobLink }`. `requestType` is PASSWORD_RESET, VERIFY_EMAIL, ...
+ */
+export async function oobCodeFor(email, requestType = "PASSWORD_RESET") {
+	const res = await fetch(
+		`http://${AUTH_HOST}/emulator/v1/projects/${PROJECT_ID}/oobCodes`,
+	);
+	assert.ok(res.ok, `GET oobCodes: ${res.status}`);
+	const { oobCodes } = await res.json();
+	const sent = oobCodes.findLast(
+		(c) =>
+			c.email.toLowerCase() === email.toLowerCase() &&
+			c.requestType === requestType,
+	);
+	assert.ok(sent, `no ${requestType} code for ${email}`);
+	return sent;
 }
 
 /**
@@ -295,13 +349,16 @@ function randomPhoneNumber() {
 
 // ─── Firestore emulator ────────────────────────────────────────────────────
 
-const FIRESTORE_DOCS = `http://${FIRESTORE_HOST}/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+// Read on first use, so tests that start only the Auth emulator can import
+// this file.
+const firestoreDocsURL = () =>
+	`http://${requiredEnv("FIRESTORE_EMULATOR_HOST")}/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 // "Bearer owner" bypasses security rules on the emulator.
 const OWNER = { authorization: "Bearer owner" };
 
 /** Returns a document's fields as plain values, or null when it doesn't exist. */
 export async function firestoreDoc(collection, id) {
-	const res = await fetch(`${FIRESTORE_DOCS}/${collection}/${id}`, {
+	const res = await fetch(`${firestoreDocsURL()}/${collection}/${id}`, {
 		headers: OWNER,
 	});
 	if (res.status === 404) return null;
@@ -316,7 +373,7 @@ export async function firestoreDocs(collection) {
 	do {
 		const query = new URLSearchParams({ pageSize: "300" });
 		if (pageToken) query.set("pageToken", pageToken);
-		const res = await fetch(`${FIRESTORE_DOCS}/${collection}?${query}`, {
+		const res = await fetch(`${firestoreDocsURL()}/${collection}?${query}`, {
 			headers: OWNER,
 		});
 		assert.ok(res.ok, `GET ${collection}: ${res.status}`);
