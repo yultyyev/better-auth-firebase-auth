@@ -153,22 +153,24 @@ const startAuth = async (
 	/**
 	 * Checks a successful sign-in the way an app relies on it: the response
 	 * sets the session cookie (the bug PR #13 fixed: a session in the body but
-	 * no cookie leaves the browser signed out), get-session returns the user for
-	 * that cookie, the body is `{ user, session }` for them, and the user and
-	 * its one Firebase account row exist.
+	 * no cookie leaves the browser signed out), and sets each cookie once;
+	 * get-session returns the user for that cookie; the body is
+	 * `{ user, session }` for them; and the user and its one Firebase account
+	 * row exist.
 	 */
-	const expectSignedIn = async (
-		res: Response,
-		uid: string,
-		{ body: checkBody = true } = {},
-	) => {
+	const expectSignedIn = async (res: Response, uid: string) => {
 		const text = await res.text();
 		expect(res.status, text).toBe(200);
 		const body = JSON.parse(text) as SignInBody;
 
-		const sessionCookie = res.headers
-			.getSetCookie()
-			.find((cookie) => cookie.startsWith(SESSION_COOKIE));
+		const setCookies = res.headers.getSetCookie();
+		const cookieNames = setCookies.map((cookie) => cookie.split("=")[0]);
+		expect(cookieNames, "a cookie set twice").toEqual([
+			...new Set(cookieNames),
+		]);
+		const sessionCookie = setCookies.find((cookie) =>
+			cookie.startsWith(SESSION_COOKIE),
+		);
 		expect(sessionCookie, "sign-in set no session cookie").toBeDefined();
 		expect(sessionCookie).toMatch(/HttpOnly/i);
 		const cookie = (sessionCookie ?? "").split(";")[0] ?? "";
@@ -176,12 +178,10 @@ const startAuth = async (
 		const session = await getSession(cookie);
 		expect(session, "get-session returned no session").not.toBeNull();
 		const userId = session?.user.id ?? "";
-		if (checkBody) {
-			expect(body).toMatchObject({
-				user: { id: userId },
-				session: { token: cookie.slice(SESSION_COOKIE.length).split(".")[0] },
-			});
-		}
+		expect(body).toMatchObject({
+			user: { id: userId },
+			session: { token: cookie.slice(SESSION_COOKIE.length).split(".")[0] },
+		});
 
 		const user = await expectRows(userId, uid);
 		return { body, cookie, userId, user };
@@ -189,54 +189,41 @@ const startAuth = async (
 
 	/**
 	 * expectSignedIn for Better Auth's own /sign-up/email and /sign-in/email,
-	 * which the plugin answers from a before hook, with two known bugs pinned:
-	 *   - on Better Auth 1.5 the response sets no session cookie, so the user
-	 *     stays signed out (the symptom PR #13 fixed for the plugin's
-	 *     endpoints), since 1.5 drops a before hook's response headers;
-	 *   - the body is `{ response: { body: { user, session }, ... } }` instead
-	 *     of `{ user, session }`: the hooks return `{ response: ctx.json(...) }`,
-	 *     and Better Auth sends any before-hook return without `context` as the
-	 *     response itself.
+	 * which the plugin answers from a before hook. Known bug pinned on Better
+	 * Auth 1.5: the response sets no session cookie, so the user stays signed
+	 * out (the symptom PR #13 fixed for the plugin's endpoints). 1.5 drops the
+	 * response headers of a before hook that answers the request, and copies
+	 * the request's headers onto that answer instead; over real HTTP the
+	 * request's Content-Length then cuts the body short too, which this
+	 * in-process test can't see.
 	 */
 	const expectSignedInThroughHook = async (res: Response, uid: string) => {
-		const body = (await res.clone().json()) as {
-			response?: {
-				body?: { user: { id: string }; session: { token: string } };
-			};
-		};
-		expect(res.status, JSON.stringify(body)).toBe(200);
-		await expectKnownBug(
-			"the hooks answer { response: { body } } instead of { user, session }",
-			() => expect(body).toHaveProperty("user.id"),
-		);
-		// What they answer now, which must still carry this sign-in's new session.
-		const answered = body.response?.body;
-		expect(answered, "the hooks' response body").toMatchObject({
-			user: { id: expect.any(String) },
-			session: { token: expect.any(String) },
-		});
-		const userId = answered?.user.id ?? "";
-		const session = await context.internalAdapter.findSession(
-			answered?.session.token ?? "",
-		);
-		expect(session?.user.id, "no session row for the sign-in").toBe(userId);
-
-		if (HOOK_RESPONSE_HEADERS_DROPPED) {
-			await expectKnownBug(
-				"Better Auth 1.5 drops the session cookie the hooks set",
-				() =>
-					expect(
-						res.headers
-							.getSetCookie()
-							.some((cookie) => cookie.startsWith(SESSION_COOKIE)),
-					).toBe(true),
-			);
-			await expectRows(userId, uid);
-		} else {
-			const signedIn = await expectSignedIn(res, uid, { body: false });
-			expect(signedIn.userId).toBe(userId);
+		if (!HOOK_RESPONSE_HEADERS_DROPPED) {
+			return expectSignedIn(res, uid);
 		}
-		return { userId };
+		const text = await res.text();
+		expect(res.status, text).toBe(200);
+		const body = JSON.parse(text) as SignInBody & {
+			session: { token: string };
+		};
+		await expectKnownBug(
+			"Better Auth 1.5 drops the session cookie the hooks set",
+			() =>
+				expect(
+					res.headers
+						.getSetCookie()
+						.some((cookie) => cookie.startsWith(SESSION_COOKIE)),
+				).toBe(true),
+		);
+		// Without the cookie, check the session the sign-in created.
+		const session = await context.internalAdapter.findSession(
+			body.session?.token ?? "",
+		);
+		expect(session?.user.id, "no session row for the sign-in").toBe(
+			body.user?.id,
+		);
+		const user = await expectRows(body.user.id, uid);
+		return { body, userId: body.user.id, user };
 	};
 
 	/**
@@ -398,7 +385,11 @@ describe("email/password, server-side token mode", () => {
 
 describe("overrideEmailPasswordFlow", () => {
 	it("signs up and signs in through Better Auth's email routes, backed by Firebase", async () => {
-		const app = await startAuth({ overrideEmailPasswordFlow: true });
+		// With the cookie cache on, a sign-in sets two cookies, each once.
+		const app = await startAuth(
+			{ overrideEmailPasswordFlow: true },
+			{ session: { cookieCache: { enabled: true } } },
+		);
 		const email = uniqueEmail("override");
 		const password = "override-password";
 
@@ -413,13 +404,10 @@ describe("overrideEmailPasswordFlow", () => {
 			signUp,
 			firebaseUser.uid,
 		);
-		const afterSignUp = await app.context.internalAdapter.findUserById(
-			signedUp.userId,
-		);
-		await expectKnownBug(
-			"sign-up stores an empty name: it reads the ID token minted before updateProfile",
-			() => expect(afterSignUp?.name).toBe("Override User"),
-		);
+		if (!HOOK_RESPONSE_HEADERS_DROPPED) {
+			expect(signUp.headers.getSetCookie()).toHaveLength(2);
+		}
+		expect(signedUp.user.name).toBe("Override User");
 
 		const signedIn = await app.expectSignedInThroughHook(
 			await app.post("/sign-in/email", { email, password }),
@@ -431,6 +419,27 @@ describe("overrideEmailPasswordFlow", () => {
 			signedIn.userId,
 		);
 		expect(afterSignIn?.name).toBe("Override User");
+	});
+
+	it("answers auth.api calls with { user, session }", async () => {
+		const app = await startAuth({ overrideEmailPasswordFlow: true });
+		const { email, password, uid } = await signUpWithEmail(
+			uniqueEmail("override-api"),
+		);
+
+		const result = (await app.auth.api.signInEmail({
+			body: { email, password },
+		})) as unknown as SignInBody & { session: { token: string } };
+		expect(result).toMatchObject({
+			user: { email },
+			session: { token: expect.any(String) },
+		});
+		const session = await app.context.internalAdapter.findSession(
+			result.session.token,
+		);
+		expect(session?.user.id).toBe(result.user.id);
+		const [account] = await app.firebaseAccounts(uid);
+		expect(account?.userId).toBe(result.user.id);
 	});
 
 	it("refuses a second sign-up for an email Firebase already has", async () => {
