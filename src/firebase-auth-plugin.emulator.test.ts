@@ -397,6 +397,26 @@ describe("overrideEmailPasswordFlow", () => {
 		expect(account?.userId).toBe(result.user.id);
 	});
 
+	it.each(["/sign-in/email", "/sign-up/email"])(
+		"answers a %s request without a body with 400",
+		async (path) => {
+			const app = await startAuth({ overrideEmailPasswordFlow: true });
+			for (const body of [undefined, "null"]) {
+				const res = await app.auth.handler(
+					new Request(`http://localhost:3000/api/auth${path}`, {
+						method: "POST",
+						headers: {
+							"content-type": "application/json",
+							origin: "http://localhost:3000",
+						},
+						body,
+					}),
+				);
+				await app.expectRefused(res, 400, "email and password are required");
+			}
+		},
+	);
+
 	it("refuses a second sign-up for an email Firebase already has", async () => {
 		const app = await startAuth({ overrideEmailPasswordFlow: true });
 		const { email } = await signUpWithEmail(uniqueEmail("taken"));

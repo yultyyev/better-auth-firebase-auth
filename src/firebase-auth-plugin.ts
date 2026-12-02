@@ -1036,7 +1036,7 @@ export const firebaseAuthPlugin = (
 			ctx: GenericEndpointContext,
 			isSignUp: boolean,
 		) => {
-			const { email, password, name } = ctx.body as {
+			const { email, password, name } = (ctx.body ?? {}) as {
 				email: string;
 				password: string;
 				name?: string;
