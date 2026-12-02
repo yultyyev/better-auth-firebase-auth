@@ -5,7 +5,8 @@
 # The unit tests import from src/, so nothing exercises what npm actually
 # publishes. This packs the tarball, installs it into a throwaway consumer
 # alongside the peer deps, and asserts that every published entry point
-# resolves at runtime and keeps its types.
+# resolves at runtime and keeps its types. A second consumer installs it
+# without the optional firebase and firebase-admin peers.
 #
 # Requires `pnpm build` to have run first. Run locally with `pnpm verify:pack`.
 
@@ -261,5 +262,128 @@ if ! grep -q "0 Firebase account row(s)" <<<"$BACKFILL_OUT"; then
 	exit 1
 fi
 echo "    ok  backfill-account-issuers dry run"
+
+# firebase and firebase-admin are optional peers, so a client-only app (Expo
+# with React Native Firebase, say) installs neither and /client must still
+# load and type-check. A server that sets firebaseConfig without firebase must
+# then refuse to start, rather than fail each request that needs it.
+dev_range() {
+	(cd "$REPO_ROOT" && node -p "require('./package.json').devDependencies['$1']")
+}
+SLIM="$WORK/slim"
+mkdir -p "$SLIM"
+cat > "$SLIM/package.json" <<EOF
+{
+  "name": "pack-smoke-slim",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": { "better-auth": "$(dev_range better-auth)" }
+}
+EOF
+
+echo "==> installing the tarball next to better-auth alone"
+(cd "$SLIM" && pnpm add --ignore-workspace --ignore-scripts --reporter=silent "$TARBALL")
+installed_firebase() {
+	find "$SLIM/node_modules/.pnpm" -maxdepth 1 -name "$1@*" -print -quit
+}
+for pkg in firebase firebase-admin; do
+	if [[ -n "$(installed_firebase "$pkg")" ]]; then
+		echo "error: $pkg was installed although it is an optional peer" >&2
+		exit 1
+	fi
+done
+echo "    ok  neither firebase nor firebase-admin installed"
+
+cat > "$SLIM/client.ts" <<'EOF'
+import { createAuthClient } from "better-auth/client";
+import {
+	extractOobCodeFromUrl,
+	firebaseAuthClientPlugin,
+} from "better-auth-firebase-auth/client";
+
+export const authClient = createAuthClient({
+	plugins: [firebaseAuthClientPlugin()],
+});
+export const oobCode: string | null = extractOobCodeFromUrl(
+	"https://example.test/reset?oobCode=abc",
+);
+// @ts-expect-error extractOobCodeFromUrl returns a string or null, not a number.
+export const badOobCode: number = extractOobCodeFromUrl("https://example.test");
+EOF
+cat > "$SLIM/tsconfig.json" <<'EOF'
+{
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": []
+  },
+  "files": ["client.ts"]
+}
+EOF
+(cd "$SLIM" && node --input-type=module -e '
+	const mod = await import("better-auth-firebase-auth/client");
+	if (typeof mod.firebaseAuthClientPlugin !== "function") {
+		throw new Error("better-auth-firebase-auth/client is missing firebaseAuthClientPlugin");
+	}
+')
+echo '    ok  import("better-auth-firebase-auth/client")'
+(cd "$SLIM" && node "$TSC" -p tsconfig.json)
+echo "    ok  /client type-checks"
+
+echo "==> adding firebase-admin, still without firebase"
+(cd "$SLIM" && pnpm add --ignore-workspace --ignore-scripts --reporter=silent "firebase-admin@$(dev_range firebase-admin)")
+cat > "$SLIM/server.mjs" <<'EOF'
+import { betterAuth } from "better-auth";
+import { memoryAdapter } from "better-auth/adapters/memory";
+import { firebaseAuthPlugin } from "better-auth-firebase-auth/server";
+
+const firebaseConfig = {
+	apiKey: "verify-pack",
+	authDomain: "verify-pack.firebaseapp.com",
+	projectId: "verify-pack",
+};
+const options = {
+	"no-config": {},
+	config: { firebaseConfig },
+	"server-side-only": { firebaseConfig, serverSideOnly: true },
+}[process.argv[2]];
+const auth = betterAuth({
+	database: memoryAdapter({ user: [], session: [], account: [], verification: [] }),
+	secret: "verify-pack-secret-verify-pack-secret",
+	baseURL: "http://localhost:3000",
+	logger: { level: "error" },
+	plugins: [
+		firebaseAuthPlugin({
+			firebaseAdminAuth: { verifyIdToken: async () => ({}) },
+			...options,
+		}),
+	],
+});
+await auth.$context;
+console.log("started");
+EOF
+for mode in no-config server-side-only; do
+	if ! (cd "$SLIM" && node server.mjs "$mode" | grep -q started); then
+		echo "error: the server didn't start without firebase ($mode)" >&2
+		exit 1
+	fi
+	echo "    ok  starts without firebase ($mode)"
+done
+if STARTUP_OUT="$(cd "$SLIM" && node server.mjs config 2>&1)"; then
+	echo "error: the server started with firebaseConfig set and no firebase package" >&2
+	exit 1
+fi
+if ! grep -q "needs the \`firebase\` package" <<<"$STARTUP_OUT"; then
+	echo "error: unexpected startup failure without firebase:" >&2
+	echo "$STARTUP_OUT" >&2
+	exit 1
+fi
+echo "    ok  refuses to start with firebaseConfig and no firebase"
 
 echo "==> packaging smoke test passed"

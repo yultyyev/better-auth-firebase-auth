@@ -81,6 +81,7 @@ The project is complete and includes:
 - **Tests:**
   - `src/firebase-auth-plugin.test.ts` - Server plugin tests (Firebase mocked)
   - `src/firebase-auth-plugin.emulator.test.ts` - Server plugin sign-in flows against the Firebase Auth emulator, nothing mocked (`pnpm test:emulator`)
+  - `src/firebase-auth-plugin.firebase-missing.test.ts` - Startup check with `firebase` failing to load
   - `src/firebase-auth-client-plugin.test.ts` - Client plugin tests
   - `src/cli.test.ts` - CLI tests
 - **CI/CD:** GitHub Actions workflows for testing and releases
@@ -192,6 +193,8 @@ if (!token) {
 - When `overrideEmailPasswordFlow: true`, `firebaseConfig` is required
 - All `/firebase-auth/*` endpoints should be conditionally registered based on `serverSideOnly` flag
 - Password reset requires Firebase Client SDK (needs `firebaseConfig`)
+- `firebase` and `firebase-admin` are optional peers (`peerDependenciesMeta`); `/client` must not import either at runtime
+- Import `firebase/*` only inside a `try`, so bundlers treat it as optional; when `firebaseConfig` is in use, `init` loads `firebase` and fails if it can't
 - `overrideEmailPasswordFlow: true` registers endpoints keyed `signInEmail` and `signUpEmail`, which replace Better Auth's `/sign-in/email` and `/sign-up/email` (plugin endpoints win over core ones with the same key)
 - Keep them endpoints, not before hooks: a before hook that answers a request skips the route's middleware (Better Auth's `formCsrfMiddleware`) and other plugins' after hooks (two-factor). Inside them, keep Better Auth's own rules for these routes (`disableSignUp`, `requireEmailVerification`); `src/firebase-auth-plugin.emulator.test.ts` checks each rule, two-factor and cross-site form posts
 - The `better-auth` peer floor stays `>=1.5.0` until the next major drops 1.5 (`docs/backlog/drop-better-auth-1-5.md`)
