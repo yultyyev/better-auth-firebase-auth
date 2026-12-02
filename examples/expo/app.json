@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Better Auth Firebase Phone",
+    "slug": "better-auth-firebase-auth-expo-example",
+    "version": "1.0.0",
+    "scheme": "betterauthfirebase",
+    "ios": {
+      "bundleIdentifier": "com.example.betterauthfirebase",
+      "googleServicesFile": "./GoogleService-Info.plist"
+    },
+    "android": {
+      "package": "com.example.betterauthfirebase",
+      "googleServicesFile": "./google-services.json"
+    },
+    "plugins": [
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      ["expo-build-properties", { "ios": { "useFrameworks": "dynamic" } }]
+    ]
+  }
+}
