@@ -1,5 +1,7 @@
-import type { BetterAuthClientPlugin } from "better-auth/client";
-import type { firebaseAuthPlugin } from "./firebase-auth-plugin.js";
+import type {
+	BetterAuthClientPlugin,
+	BetterFetchResponse,
+} from "better-auth/client";
 import type {
 	AuthResponse,
 	ConfirmPasswordResetRequest,
@@ -12,27 +14,79 @@ import type {
 	VerifyPasswordResetCodeResponse,
 } from "./types.js";
 
-type FirebaseAuthPlugin = typeof firebaseAuthPlugin;
+type PasswordResetResponse = { success: boolean; message: string };
 
-export const firebaseAuthClientPlugin = (
-	options: FirebaseAuthPluginOptions = {},
-): BetterAuthClientPlugin => {
-	const { serverSideOnly = false } = options;
+/**
+ * The fetch Better Auth passes to `getActions`, read off its own plugin type.
+ * Naming `BetterFetch` instead emits a declaration that TypeScript 5 and 6
+ * don't accept as a client plugin.
+ */
+type ActionsFetch = Parameters<
+	NonNullable<BetterAuthClientPlugin["getActions"]>
+>[0];
+
+/**
+ * The actions added to the auth client. Like every Better Auth client call,
+ * each resolves to `{ data, error }` instead of throwing.
+ */
+type FirebaseAuthClientActions = {
+	signInWithGoogle: (
+		data: SignInWithGoogleRequest,
+		fetchOptions?: RequestInit,
+	) => Promise<BetterFetchResponse<AuthResponse>>;
+	signInWithEmail: (
+		data: SignInWithEmailRequest,
+		fetchOptions?: RequestInit,
+	) => Promise<BetterFetchResponse<AuthResponse>>;
+	signInWithPhone: (
+		data: SignInWithPhoneRequest,
+		fetchOptions?: RequestInit,
+	) => Promise<BetterFetchResponse<AuthResponse>>;
+	sendPasswordReset: (
+		data: SendPasswordResetRequest,
+		fetchOptions?: RequestInit,
+	) => Promise<BetterFetchResponse<PasswordResetResponse>>;
+	confirmPasswordReset: (
+		data: ConfirmPasswordResetRequest,
+		fetchOptions?: RequestInit,
+	) => Promise<BetterFetchResponse<PasswordResetResponse>>;
+	verifyPasswordResetCode: (
+		data: VerifyPasswordResetCodeRequest,
+		fetchOptions?: RequestInit,
+	) => Promise<BetterFetchResponse<VerifyPasswordResetCodeResponse>>;
+};
+
+export const firebaseAuthClientPlugin = <
+	Options extends FirebaseAuthPluginOptions = FirebaseAuthPluginOptions,
+>(
+	options?: Options,
+) => {
+	const { serverSideOnly = false } = options ?? {};
+
+	// One object type, never a union: Better Auth intersects the members of a
+	// union of action types, which turns them into `never`.
+	type Actions = Options extends { serverSideOnly: true }
+		? {}
+		: FirebaseAuthClientActions;
 
 	return {
 		id: "firebase-auth",
-		$InferServerPlugin: {} as ReturnType<FirebaseAuthPlugin>,
-		getActions: (fetch) => {
+		// Not `ReturnType<typeof firebaseAuthPlugin>`: that is `BetterAuthPlugin`,
+		// whose `endpoints` index signature hides every Better Auth route from the
+		// client, so `getSession` disappears and the session type becomes `never`.
+		$InferServerPlugin: {} as { id: "firebase-auth" },
+		getActions: (fetch: ActionsFetch): Actions => {
 			if (serverSideOnly) {
-				return {};
+				// The server registers no endpoints, so there is nothing to call.
+				return {} as Actions;
 			}
 
-			return {
+			const actions: FirebaseAuthClientActions = {
 				async signInWithGoogle(
 					data: SignInWithGoogleRequest,
 					fetchOptions?: RequestInit,
-				): Promise<AuthResponse> {
-					return fetch("/firebase-auth/sign-in-with-google", {
+				) {
+					return fetch<AuthResponse>("/firebase-auth/sign-in-with-google", {
 						method: "POST",
 						body: JSON.stringify(data),
 						...fetchOptions,
@@ -42,8 +96,8 @@ export const firebaseAuthClientPlugin = (
 				async signInWithEmail(
 					data: SignInWithEmailRequest,
 					fetchOptions?: RequestInit,
-				): Promise<AuthResponse> {
-					return fetch("/firebase-auth/sign-in-with-email", {
+				) {
+					return fetch<AuthResponse>("/firebase-auth/sign-in-with-email", {
 						method: "POST",
 						body: JSON.stringify(data),
 						...fetchOptions,
@@ -53,8 +107,8 @@ export const firebaseAuthClientPlugin = (
 				async signInWithPhone(
 					data: SignInWithPhoneRequest,
 					fetchOptions?: RequestInit,
-				): Promise<AuthResponse> {
-					return fetch("/firebase-auth/sign-in-with-phone", {
+				) {
+					return fetch<AuthResponse>("/firebase-auth/sign-in-with-phone", {
 						method: "POST",
 						body: JSON.stringify(data),
 						...fetchOptions,
@@ -64,38 +118,48 @@ export const firebaseAuthClientPlugin = (
 				async sendPasswordReset(
 					data: SendPasswordResetRequest,
 					fetchOptions?: RequestInit,
-				): Promise<{ success: boolean; message: string }> {
-					return fetch("/firebase-auth/send-password-reset", {
-						method: "POST",
-						body: JSON.stringify(data),
-						...fetchOptions,
-					});
+				) {
+					return fetch<PasswordResetResponse>(
+						"/firebase-auth/send-password-reset",
+						{
+							method: "POST",
+							body: JSON.stringify(data),
+							...fetchOptions,
+						},
+					);
 				},
 
 				async confirmPasswordReset(
 					data: ConfirmPasswordResetRequest,
 					fetchOptions?: RequestInit,
-				): Promise<{ success: boolean; message: string }> {
-					return fetch("/firebase-auth/confirm-password-reset", {
-						method: "POST",
-						body: JSON.stringify(data),
-						...fetchOptions,
-					});
+				) {
+					return fetch<PasswordResetResponse>(
+						"/firebase-auth/confirm-password-reset",
+						{
+							method: "POST",
+							body: JSON.stringify(data),
+							...fetchOptions,
+						},
+					);
 				},
 
 				async verifyPasswordResetCode(
 					data: VerifyPasswordResetCodeRequest,
 					fetchOptions?: RequestInit,
-				): Promise<VerifyPasswordResetCodeResponse> {
-					return fetch("/firebase-auth/verify-password-reset-code", {
-						method: "POST",
-						body: JSON.stringify(data),
-						...fetchOptions,
-					});
+				) {
+					return fetch<VerifyPasswordResetCodeResponse>(
+						"/firebase-auth/verify-password-reset-code",
+						{
+							method: "POST",
+							body: JSON.stringify(data),
+							...fetchOptions,
+						},
+					);
 				},
 			};
+			return actions as Actions;
 		},
-	};
+	} satisfies BetterAuthClientPlugin;
 };
 
 /**
