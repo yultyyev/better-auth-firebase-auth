@@ -84,7 +84,7 @@ The project is complete and includes:
   - `src/cli.test.ts` - CLI tests
 - **CI/CD:** GitHub Actions workflows for testing and releases
 - **Examples:**
-  - `examples/nextjs/` - Minimal Next.js example project
+  - `examples/nextjs/` - Minimal Next.js example project (no database); CI signs in through it against the Auth emulator
   - `examples/nestjs/` - NestJS backend with Firestore (`better-auth-firestore`); the README's NestJS section quotes it
   - `scripts/example-test/` - Shared emulator test helper: runs `examples/<name>/test/*.test.mjs` against the Firebase Auth and Firestore emulators, and the plugin's `src/*.emulator.test.ts` against the Auth emulator
 
