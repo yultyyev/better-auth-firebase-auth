@@ -1,13 +1,16 @@
 name: Release
 
+# Runs only when dispatched by hand: gh workflow run release.yml -R yultyyev/better-auth-firebase-auth
+# Keep this filename; npm Trusted Publishing is bound to it.
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 jobs:
   release:
     name: Release
+    # A dispatch can pick any branch; only main may publish (and get the npm
+    # Trusted Publishing token below).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -14,5 +14,5 @@
     "types": ["vitest/globals", "node"]
   },
   "include": ["src", "tests", "examples"],
-  "exclude": ["dist", "node_modules"]
+  "exclude": ["dist", "node_modules", "examples/nestjs", "examples/expo"]
 }

@@ -3,25 +3,34 @@ import { firebaseAuthPlugin } from "better-auth-firebase-auth/server";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 
-// Firebase Admin only when a real service account is present (must look like PEM).
+// Firebase Admin only when a real service account is present (must look like PEM),
+// or when the Firebase Auth emulator is configured (no credentials needed).
 // Placeholder values like FIREBASE_PRIVATE_KEY=dummy would otherwise pass the presence
 // check and break `next build` / CI with "Invalid PEM".
 const privateKey = process.env.FIREBASE_PRIVATE_KEY;
-const firebaseConfigured =
+const serviceAccountConfigured =
 	!!process.env.FIREBASE_PROJECT_ID &&
 	!!process.env.FIREBASE_CLIENT_EMAIL &&
 	!!privateKey &&
 	(privateKey.includes("BEGIN PRIVATE KEY") ||
 		privateKey.includes("BEGIN RSA PRIVATE KEY"));
+const emulatorConfigured =
+	!!process.env.FIREBASE_PROJECT_ID &&
+	!!process.env.FIREBASE_AUTH_EMULATOR_HOST;
+const firebaseConfigured = serviceAccountConfigured || emulatorConfigured;
 
 if (firebaseConfigured && getApps().length === 0) {
-	initializeApp({
-		credential: cert({
-			projectId: process.env.FIREBASE_PROJECT_ID!,
-			clientEmail: process.env.FIREBASE_CLIENT_EMAIL!,
-			privateKey: privateKey!.replace(/\\n/g, "\n"),
-		}),
-	});
+	initializeApp(
+		serviceAccountConfigured
+			? {
+					credential: cert({
+						projectId: process.env.FIREBASE_PROJECT_ID!,
+						clientEmail: process.env.FIREBASE_CLIENT_EMAIL!,
+						privateKey: privateKey!.replace(/\\n/g, "\n"),
+					}),
+				}
+			: { projectId: process.env.FIREBASE_PROJECT_ID },
+	);
 }
 
 export const auth = betterAuth({

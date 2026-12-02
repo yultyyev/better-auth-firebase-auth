@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/yultyyev/better-auth-firebase-auth)](https://skills.sh/yultyyev/better-auth-firebase-auth)
 [![npm version](https://img.shields.io/npm/v/better-auth-firebase-auth.svg)](https://www.npmjs.com/package/better-auth-firebase-auth)
-[![CI](https://github.com/yultyyev/better-auth-firebase-auth/actions/workflows/release.yml/badge.svg)](https://github.com/yultyyev/better-auth-firebase-auth/actions)
+[![CI](https://github.com/yultyyev/better-auth-firebase-auth/actions/workflows/ci.yml/badge.svg)](https://github.com/yultyyev/better-auth-firebase-auth/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
 **Add Firebase Authentication sign-in to a [Better Auth](https://www.better-auth.com) app.** `better-auth-firebase-auth` is a Better Auth plugin for phone (SMS) codes, Google Sign-In and email/password through Firebase. Firebase checks who the user is; Better Auth owns the session, users, organizations and plugins. Setup is one server plugin, one client plugin and one call per sign-in method. It is listed on Better Auth's [community plugins](https://www.better-auth.com/docs/plugins/community-plugins) page.
@@ -10,7 +10,7 @@
 - **No extra services:** Firebase sends the SMS codes (no Twilio) and the password reset emails (no SendGrid or Resend).
 - **Keep the data in Firestore too:** pair it with [`better-auth-firestore`](https://github.com/yultyyev/better-auth-firestore) so Better Auth needs no second database. This package signs users in; that one stores the data. See [Firestore Adapter](#firestore-adapter).
 - **Install:** `pnpm add better-auth-firebase-auth better-auth firebase firebase-admin`
-- **Docs:** [Quick start](#quick-start) • [Phone](#firebase-phone-authentication-with-better-auth) • [Google](#google-sign-in) • [Email/password](#emailpassword-authentication) • [FAQ](#frequently-asked-questions)
+- **Docs:** [Quick start](#quick-start) • [Phone](#firebase-phone-authentication-with-better-auth) • [Google](#google-sign-in) • [Email/password](#emailpassword-authentication) • [NestJS](#nestjs) • [Expo](#expo--react-native) • [FAQ](#frequently-asked-questions)
 
 > *"Add phone sign-in with Firebase to my Better Auth app."*
 >
@@ -216,6 +216,8 @@ await authClient.signInWithPhone({ idToken });
 // Better Auth session cookie is now set
 ```
 
+In a React Native app, the phone step uses React Native Firebase instead; see [Expo / React Native](#expo--react-native).
+
 ### Plugin config for phone auth
 
 No extra options are required. Phone auth uses the same base setup. Optionally customize how synthetic emails are generated for phone-only users (users with no email on their Firebase account):
@@ -359,6 +361,138 @@ firebaseAuthPlugin({
 
 ---
 
+## NestJS
+
+The plugin works in a NestJS backend. Mount Better Auth with [`@thallesp/nestjs-better-auth`](https://github.com/ThallesP/nestjs-better-auth), the integration Better Auth's [NestJS guide](https://www.better-auth.com/docs/integrations/nestjs) uses. [`examples/nestjs`](./examples/nestjs) is the full app, with Firestore as Better Auth's database through [`better-auth-firestore`](https://github.com/yultyyev/better-auth-firestore). On pull requests to `main`, CI installs this package's tarball into it and signs in through Nest against the Firebase emulators.
+
+```bash
+npm install better-auth-firebase-auth better-auth firebase firebase-admin @thallesp/nestjs-better-auth
+```
+
+1. **Better Auth** ([`src/auth.ts`](./examples/nestjs/src/auth.ts)) is the quick start's server step, plus `trustedOrigins` listing your frontend's origin.
+
+2. **Mount it:** create the app with Nest's body parser off and import `AuthModule`. Better Auth then answers on `/api/auth`, and the plugin's endpoints on `/api/auth/firebase-auth/*`.
+
+   ```ts
+   const app = await NestFactory.create(AppModule, {
+     bodyParser: false, // Required for Better Auth
+   });
+   ```
+
+   ```ts
+   @Module({
+     imports: [AuthModule.forRoot({ auth })],
+     controllers: [MeController],
+   })
+   export class AppModule {}
+   ```
+
+3. **Client:** the quick start's client with `baseURL` pointing at the Nest app. The sign-in calls don't change, and Nest's response sets the Better Auth session cookie.
+
+   ```ts
+   export const authClient = createAuthClient({
+     baseURL: "http://localhost:3000", // the Nest app
+     plugins: [firebaseAuthClientPlugin()],
+   });
+   ```
+
+4. **Read the session** with `@Session()`. `AuthModule` guards every route by default and answers 401 without a session; mark public routes with `@AllowAnonymous()`.
+
+   ```ts
+   @Get()
+   me(@Session() session: UserSession) {
+     return session.user;
+   }
+   ```
+
+Things to know:
+
+- **CORS:** on Express, `AuthModule` turns on CORS with credentials for the `trustedOrigins` across the whole Nest app, not only Better Auth's routes. Pass `disableTrustedOriginsCors: true` to `AuthModule.forRoot` to set up CORS yourself.
+- **Cookies:** the session cookie is `SameSite=Lax`, so the browser sends it back only when the frontend and the Nest app share a site (for example `app.example.com` and `api.example.com`, or two ports on `localhost`). See Better Auth's [cookie options](https://www.better-auth.com/docs/concepts/cookies) for other setups.
+- **Module format:** the example uses the ES module layout `nest new` creates on Nest 12. These packages ship only ES modules, and a CommonJS Nest project loads them through Node's `require` of ES modules. It needs TypeScript's `"module": "nodenext"` (older resolution can't find the `/server` export), no `.js` in relative imports, and `bootstrap()` instead of the top-level `await bootstrap()`. `@thallesp/nestjs-better-auth` requires Node 22.22.1 or later.
+
+## Expo / React Native
+
+For phone sign-in in an Expo app, Firebase sends and checks the SMS code through [React Native Firebase](https://rnfirebase.io/auth/phone-auth), the plugin turns the Firebase ID token into a Better Auth session, and [`@better-auth/expo`](https://www.better-auth.com/docs/integrations/expo) keeps the session cookie on the device. [`examples/expo`](./examples/expo) is the full app, with a separate Node server that stores Better Auth's data in Firestore through [`better-auth-firestore`](https://github.com/yultyyev/better-auth-firestore). On pull requests to `main`, CI installs this package's tarball into it, signs in with a phone number against the Firebase emulators with the headers the Expo client sends, and bundles the app with Metro. It doesn't build or run the native app.
+
+```bash
+# the app
+npx expo install @react-native-firebase/app @react-native-firebase/auth expo-build-properties expo-dev-client expo-secure-store expo-network expo-linking expo-constants
+npm install better-auth @better-auth/expo better-auth-firebase-auth
+# the server
+npm install better-auth @better-auth/expo better-auth-firebase-auth firebase-admin
+```
+
+1. **React Native Firebase for the SMS code.** The Firebase JS SDK's `signInWithPhoneNumber` needs a `RecaptchaVerifier`, which its React Native build doesn't export. React Native Firebase has native code, so the app runs in a [development build](https://docs.expo.dev/develop/development-builds/introduction/), not in Expo Go. Its config plugins go in `app.json`; on iOS it needs dynamic frameworks:
+
+   ```json
+   "plugins": [
+     "@react-native-firebase/app",
+     "@react-native-firebase/auth",
+     ["expo-build-properties", { "ios": { "useFrameworks": "dynamic" } }]
+   ]
+   ```
+
+2. **Server** ([`server/auth.mts`](./examples/expo/server/auth.mts)): the quick start's server step, plus `expo()` and the app's scheme (`scheme` in `app.json`) in `trustedOrigins`. Better Auth's Expo guide allows a separate server or Expo API routes; the example uses a Node server.
+
+   ```ts
+   import { expo } from "@better-auth/expo";
+
+   export const auth = betterAuth({
+     trustedOrigins: ["betterauthfirebase://"],
+     plugins: [
+       expo(),
+       firebaseAuthPlugin({ firebaseAdminAuth: getAuth(firebaseApp) }),
+     ],
+   });
+   ```
+
+3. **Client** ([`lib/auth-client.ts`](./examples/expo/lib/auth-client.ts)): `expoClient` next to `firebaseAuthClientPlugin`, with `baseURL` pointing at the server.
+
+   ```ts
+   import { expoClient } from "@better-auth/expo/client";
+   import { createAuthClient } from "better-auth/react";
+   import { firebaseAuthClientPlugin } from "better-auth-firebase-auth/client";
+   import * as SecureStore from "expo-secure-store";
+
+   export const authClient = createAuthClient({
+     baseURL: "http://localhost:3000", // the server
+     plugins: [
+       expoClient({ scheme: "betterauthfirebase", storage: SecureStore }),
+       firebaseAuthClientPlugin(),
+     ],
+   });
+   ```
+
+4. **Sign in** ([`lib/phone-sign-in.ts`](./examples/expo/lib/phone-sign-in.ts)): trade the Firebase sign-in for a Better Auth session in `onAuthStateChanged`. On Android, Firebase can verify the number automatically and sign in without the code, and then `confirm(code)` is never called.
+
+   ```ts
+   import {
+     getAuth,
+     getIdToken,
+     onAuthStateChanged,
+     signInWithPhoneNumber,
+     signOut,
+   } from "@react-native-firebase/auth";
+
+   onAuthStateChanged(getAuth(), async (user) => {
+     if (!user) return;
+     await authClient.signInWithPhone({ idToken: await getIdToken(user) });
+     await signOut(getAuth()); // Better Auth owns the session now
+   });
+
+   const confirmation = await signInWithPhoneNumber(getAuth(), "+15555550100");
+   await confirmation.confirm(code); // the SMS code
+   ```
+
+Things to know:
+
+- **Origins:** React Native sends no `Origin` header. `expoClient` sends the app's scheme in an `expo-origin` header, with the session cookie it stored, and `expo()` reads that header as the origin. Better Auth checks the origin of every POST that carries a cookie, so without `expo()` or the scheme in `trustedOrigins`, sign-out from the app gets 403.
+- **Your own API:** send the stored cookie yourself, `headers: { Cookie: await authClient.getCookie() }` with `credentials: "omit"`, as Better Auth's Expo guide shows.
+- **Testing without SMS:** add numbers under **Phone numbers for testing** in the Firebase Console, or point the app at the Auth emulator with React Native Firebase's `connectAuthEmulator`. The emulator prints the code instead of sending it.
+
+---
+
 ## Options
 
 | Option | Type | Default | Description |
@@ -409,7 +543,7 @@ Both approaches add phone authentication to a Better Auth app. The right choice 
 
 ## Better Auth Compatibility
 
-One build of the plugin supports every Better Auth release since 1.5. The plugin detects at runtime how the installed version keys accounts, and CI runs the test suite against 1.5, 1.6, 1.7.2, and the latest 1.7 release.
+One build of the plugin supports every Better Auth release since 1.5. The plugin detects at runtime how the installed version keys accounts, and CI runs the test suite, including every sign-in method against the Firebase Auth emulator, on 1.5, 1.6, 1.7.2, and the latest 1.7 release.
 
 | Better Auth | Status |
 |---|---|
@@ -521,6 +655,14 @@ Firebase Auth handles identity (who the user is) but does not provide applicatio
 
 Yes. Import `firebaseAuthPlugin` from `better-auth-firebase-auth/server` in server code (API routes, Server Components, Server Actions) and `firebaseAuthClientPlugin` from `better-auth-firebase-auth/client` in client components. This split prevents `firebase-admin` from being bundled into the browser.
 
+### Can I use better-auth-firebase-auth with NestJS?
+
+Yes. Mount Better Auth with `@thallesp/nestjs-better-auth`, the integration Better Auth's NestJS guide uses: create the Nest app with `bodyParser: false` and import `AuthModule.forRoot({ auth })`, where `auth` is a Better Auth instance with `firebaseAuthPlugin`. The plugin's sign-in endpoints then run under `/api/auth/firebase-auth/*`, and their responses set the Better Auth session cookie through Nest. See [NestJS](#nestjs) and the [NestJS example](./examples/nestjs), which stores Better Auth's data in Firestore.
+
+### Can I use better-auth-firebase-auth with Expo or React Native?
+
+Yes, for phone sign-in in a development build. Get the Firebase ID token with React Native Firebase (`signInWithPhoneNumber`, then `confirmation.confirm(code)`, reading the signed-in user in `onAuthStateChanged`) and pass it to `authClient.signInWithPhone({ idToken })`, on a Better Auth client with `@better-auth/expo`'s `expoClient` and `firebaseAuthClientPlugin`. The server adds Better Auth's `expo()` plugin and lists the app's scheme in `trustedOrigins`. The Firebase JS SDK's phone sign-in needs a `RecaptchaVerifier`, which its React Native build doesn't export, and React Native Firebase doesn't run in Expo Go. See [Expo / React Native](#expo--react-native) and the [Expo example](./examples/expo), whose server stores Better Auth's data in Firestore.
+
 ### Does Firebase Phone Auth work with Better Auth organizations?
 
 Yes. Once `better-auth-firebase-auth` creates the Better Auth session from a Firebase Phone Auth token, the user is a standard Better Auth user. All Better Auth features — organizations, roles, API keys, multi-session — work normally.
@@ -541,7 +683,11 @@ Yes, but they serve different purposes. Better Auth's `phoneNumber` plugin manag
 
 ## Example Project
 
-See the [minimal Next.js example](./examples/minimal) for a complete working setup. The example README explains build-time defaults so `next build` works without a full `.env`.
+See the [minimal Next.js example](./examples/nextjs) for a complete working setup. The example README explains build-time defaults so `next build` works without a full `.env`.
+
+For a NestJS backend with Firestore as the database, see the [NestJS example](./examples/nestjs).
+
+For an Expo app with phone sign-in and a Node server, see the [Expo example](./examples/expo).
 
 ---
 
