@@ -189,7 +189,7 @@ Remember to create the required Firestore composite index on the verification co
 | Option | Default | Notes |
 |---|---|---|
 | `useClientSideTokens` | `true` | `false` = server handles Firebase client SDK (needs `firebaseConfig`) |
-| `overrideEmailPasswordFlow` | `false` | Replaces Better Auth's `/sign-in/email` and `/sign-up/email` with Firebase-checked versions; `disableSignUp`, `requireEmailVerification`, two-factor and the form CSRF check still apply. |
+| `overrideEmailPasswordFlow` | `false` | Replaces Better Auth's `/sign-in/email` and `/sign-up/email` with Firebase-checked versions; `disableSignUp`, `requireEmailVerification`, `autoSignIn: false`, two-factor and the form CSRF check still apply. |
 | `serverSideOnly` | `false` | No `/firebase-auth/*` endpoints; sign in through the `overrideEmailPasswordFlow` email routes |
 | `sessionExpiresInDays` | `7` | Better Auth session lifetime |
 | `passwordResetUrl` | — | Custom URL for password reset page |
