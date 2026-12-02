@@ -17,6 +17,15 @@ import type {
 type PasswordResetResponse = { success: boolean; message: string };
 
 /**
+ * The fetch Better Auth passes to `getActions`, read off its own plugin type.
+ * Naming `BetterFetch` instead emits a declaration that TypeScript 5 and 6
+ * don't accept as a client plugin.
+ */
+type ActionsFetch = Parameters<
+	NonNullable<BetterAuthClientPlugin["getActions"]>
+>[0];
+
+/**
  * The actions added to the auth client. Like every Better Auth client call,
  * each resolves to `{ data, error }` instead of throwing.
  */
@@ -66,7 +75,7 @@ export const firebaseAuthClientPlugin = <
 		// whose `endpoints` index signature hides every Better Auth route from the
 		// client, so `getSession` disappears and the session type becomes `never`.
 		$InferServerPlugin: {} as { id: "firebase-auth" },
-		getActions: (fetch): Actions => {
+		getActions: (fetch: ActionsFetch): Actions => {
 			if (serverSideOnly) {
 				// The server registers no endpoints, so there is nothing to call.
 				return {} as Actions;
