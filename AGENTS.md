@@ -191,7 +191,7 @@ if (!token) {
 - Password reset requires Firebase Client SDK (needs `firebaseConfig`)
 - `overrideEmailPasswordFlow: true` registers endpoints keyed `signInEmail` and `signUpEmail`, which replace Better Auth's `/sign-in/email` and `/sign-up/email` (plugin endpoints win over core ones with the same key)
 - Keep them endpoints, not before hooks: a before hook that answers a request skips the route's middleware (Better Auth's `formCsrfMiddleware`) and other plugins' after hooks (two-factor). Inside them, keep Better Auth's own rules for these routes (`disableSignUp`, `requireEmailVerification`); `src/firebase-auth-plugin.emulator.test.ts` checks each rule, two-factor and cross-site form posts
-- `overrideEmailPasswordFlow` and `serverSideOnly` need Better Auth 1.6+ (README says so); the plugin's own endpoints work on 1.5. The peer floor stays `>=1.5.0` until the next major drops 1.5 (`docs/backlog/drop-better-auth-1-5.md`)
+- The `better-auth` peer floor stays `>=1.5.0` until the next major drops 1.5 (`docs/backlog/drop-better-auth-1-5.md`)
 
 ## Code Style
 
