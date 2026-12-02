@@ -307,11 +307,13 @@ These routes answer `{ user, session }`, the same shape as the plugin's own endp
 
 Better Auth's rules for these routes still apply:
 
-- `emailAndPassword.disableSignUp` refuses sign-up before Firebase creates a user.
-- With `emailAndPassword.requireEmailVerification`, an email Firebase hasn't verified can't sign in (`EMAIL_NOT_VERIFIED`), and sign-up succeeds with `session: null`. The plugin sends no verification email; verify the address through Firebase.
+- `emailAndPassword.disableSignUp` refuses sign-up before Firebase creates a user. It also refuses sign-in for a Firebase user who has no Better Auth user yet (`Invalid email or password`).
+- With `emailAndPassword.requireEmailVerification`, sign-up succeeds with `session: null`. Sign-in is refused (`EMAIL_NOT_VERIFIED`) until the address is verified, either by Firebase or by Better Auth's own email verification (`/send-verification-email`, then the link). The plugin sends no verification email by itself.
 - With `emailAndPassword.autoSignIn: false`, sign-up succeeds with `session: null`.
 - With the `twoFactor` plugin, a user with two-factor on gets its second-factor step instead of a session.
 - Better Auth's form CSRF check refuses cross-site form posts.
+
+These rules cover `/sign-in/email` and `/sign-up/email`. The plugin's own `/firebase-auth/*` endpoints don't apply them; to offer only the rule-checked routes, set `serverSideOnly: true`, which registers none of those endpoints.
 
 ---
 
