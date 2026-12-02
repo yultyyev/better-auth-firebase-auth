@@ -86,6 +86,7 @@ The project is complete and includes:
 - **Examples:**
   - `examples/nextjs/` - Minimal Next.js example project (no database); CI signs in through it against the Auth emulator
   - `examples/nestjs/` - NestJS backend with Firestore (`better-auth-firestore`); the README's NestJS section quotes it
+  - `examples/expo/` - Expo app (development build) with phone sign-in through React Native Firebase and `@better-auth/expo`, plus a Node server in `server/` with Firestore; the README's Expo / React Native section quotes it
   - `scripts/example-test/` - Shared emulator test helper: runs `examples/<name>/test/*.test.mjs` against the Firebase Auth and Firestore emulators, and the plugin's `src/*.emulator.test.ts` against the Auth emulator
 
 ## Project Structure
@@ -100,6 +101,7 @@ src/
 examples/
   nextjs/                       # Minimal Next.js example project
   nestjs/                       # NestJS backend example (Firestore), tested in CI
+  expo/                         # Expo phone sign-in example with a Node server (Firestore), tested in CI
 scripts/
   example-test/                 # Emulator test helper for examples/* and src/*.emulator.test.ts
 .github/
