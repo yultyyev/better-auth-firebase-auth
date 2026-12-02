@@ -2404,6 +2404,54 @@ describe("integration: firebaseAuthPlugin with betterAuth", async () => {
 	);
 
 	it.each([
+		["auth/user-not-found", "Invalid or expired reset code"],
+		["auth/network-request-failed", "Failed to verify password reset code"],
+		["auth/too-many-requests", "Failed to verify password reset code"],
+	])(
+		"should answer %s from verifying a password reset code with %j",
+		async (code, message) => {
+			const log = vi.fn();
+			const { client } = await instanceLoggingTo(log);
+			vi.mocked(verifyPasswordResetCode).mockRejectedValueOnce(
+				firebaseClientError(code),
+			);
+
+			const res = await client.$fetch(
+				"/firebase-auth/verify-password-reset-code",
+				{ method: "POST", body: { oobCode: "reset-code" } },
+			);
+
+			expect((res.error as any)?.status).toBe(400);
+			expect((res.error as any)?.message).toBe(message);
+		},
+	);
+
+	it("should not blame the reset code when the firebase package fails to load", async () => {
+		const log = vi.fn();
+		const { client } = await instanceLoggingTo(log);
+		vi.mocked(verifyPasswordResetCode).mockRejectedValueOnce(
+			Object.assign(new Error("Cannot find package 'firebase'"), {
+				code: "ERR_MODULE_NOT_FOUND",
+			}),
+		);
+
+		const res = await client.$fetch(
+			"/firebase-auth/verify-password-reset-code",
+			{ method: "POST", body: { oobCode: "reset-code" } },
+		);
+
+		expect((res.error as any)?.status).toBe(400);
+		expect((res.error as any)?.message).toBe(
+			"Failed to verify password reset code",
+		);
+		expect(log).toHaveBeenCalledWith(
+			"error",
+			expect.stringContaining("[better-auth-firebase-auth]"),
+			expect.objectContaining({ code: "ERR_MODULE_NOT_FOUND" }),
+		);
+	});
+
+	it.each([
 		["auth/invalid-action-code", "Invalid or expired reset code"],
 		["auth/expired-action-code", "Invalid or expired reset code"],
 		["auth/user-disabled", "Invalid or expired reset code"],

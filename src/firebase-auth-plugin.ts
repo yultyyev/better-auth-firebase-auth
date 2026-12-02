@@ -947,7 +947,14 @@ export const firebaseAuthPlugin = (
 						ctx,
 						error,
 						"BAD_REQUEST",
-						"Invalid or expired reset code",
+						"Failed to verify password reset code",
+						{
+							"auth/invalid-action-code": "Invalid or expired reset code",
+							"auth/expired-action-code": "Invalid or expired reset code",
+							// The code's user was disabled or deleted after it was sent.
+							"auth/user-disabled": "Invalid or expired reset code",
+							"auth/user-not-found": "Invalid or expired reset code",
+						},
 					);
 				}
 			},
