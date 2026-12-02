@@ -18,6 +18,7 @@ This is a standalone plugin for Better Auth with the following structure:
 - `/examples` - Example applications demonstrating plugin usage
   - `/nextjs` - Minimal Next.js integration example
   - `/nestjs` - NestJS backend example with Firestore; CI runs its integration test
+  - `/expo` - Expo app with phone sign-in and a Node server with Firestore; CI runs its integration test
 - `/scripts/example-test` - Shared emulator test helper for the examples and the plugin's emulator tests
 - `/dist` - Built output (generated)
 - `README.md` - Main documentation
@@ -153,8 +154,9 @@ pnpm lint:fix
    chore: update dependencies to latest versions
    ```
 
-   Only `feat` and `fix` publish a release. `chore`, `docs`, and `test` do not,
-   and are omitted from the changelog. Dependency bumps are `chore(deps)` and
+   Only `feat`, `fix` and `docs(readme)` publish a release, and only when a
+   maintainer runs the Release workflow; merging publishes nothing. `chore`,
+   `test`, and other `docs` commits do not, and are omitted from the changelog. Dependency bumps are `chore(deps)` and
    stay inert -- the package ships only `dist/` and declares every runtime
    dependency as a peer, so a bump cannot change what consumers install. Reach
    for `fix(deps):` or `fix(security):` when a change genuinely needs to be
@@ -182,7 +184,7 @@ All contributions must include appropriate tests. Follow these guidelines:
   - `serverSideOnly: true` and `false`
   - `useClientSideTokens: true` and `false`
   - `overrideEmailPasswordFlow: true` and `false`
-- If your change affects how an app integrates the plugin, run the example tests: `pnpm test:example nestjs` (needs Java 21+ for the Firebase emulators). CI runs them on pull requests to `main`
+- If your change affects how an app integrates the plugin, run the example tests: `pnpm test:example nestjs`, `pnpm test:example nextjs` and `pnpm test:example expo` (needs Java 21+ for the Firebase emulators). CI runs them on pull requests to `main`
 
 ## Adding New Authentication Methods
 
@@ -255,7 +257,7 @@ When making changes that affect usage:
 
 ## Example Project
 
-The `/examples/nextjs` directory contains a working Next.js integration, and `/examples/nestjs` a NestJS backend with Firestore whose code the README's NestJS section quotes. `/examples/nestjs/test` signs in through the running app against the Firebase emulators (`pnpm test:example nestjs`). When adding features:
+The `/examples/nextjs` directory contains a working Next.js integration, `/examples/nestjs` a NestJS backend with Firestore whose code the README's NestJS section quotes, and `/examples/expo` an Expo app with phone sign-in and a Node server whose code the README's Expo / React Native section quotes. The NestJS and Expo examples' `test/` folders sign in through the running server against the Firebase emulators (`pnpm test:example nestjs`, `pnpm test:example expo`). When adding features:
 
 - Update the example if your changes affect integration
 - Ensure the example still works after your changes

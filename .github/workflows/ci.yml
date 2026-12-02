@@ -123,7 +123,7 @@ jobs:
         # scripts/example-test: the example is installed from this PR's packed
         # tarball, built, started, and signed in against the Firebase Auth and
         # Firestore emulators.
-        example: [nestjs]
+        example: [nestjs, nextjs, expo]
     steps:
       - name: Checkout
         uses: actions/checkout@v7

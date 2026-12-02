@@ -84,8 +84,9 @@ The project is complete and includes:
   - `src/cli.test.ts` - CLI tests
 - **CI/CD:** GitHub Actions workflows for testing and releases
 - **Examples:**
-  - `examples/nextjs/` - Minimal Next.js example project
+  - `examples/nextjs/` - Minimal Next.js example project (no database); CI signs in through it against the Auth emulator
   - `examples/nestjs/` - NestJS backend with Firestore (`better-auth-firestore`); the README's NestJS section quotes it
+  - `examples/expo/` - Expo app (development build) with phone sign-in through React Native Firebase and `@better-auth/expo`, plus a Node server in `server/` with Firestore; the README's Expo / React Native section quotes it
   - `scripts/example-test/` - Shared emulator test helper: runs `examples/<name>/test/*.test.mjs` against the Firebase Auth and Firestore emulators, and the plugin's `src/*.emulator.test.ts` against the Auth emulator
 
 ## Project Structure
@@ -100,11 +101,12 @@ src/
 examples/
   nextjs/                       # Minimal Next.js example project
   nestjs/                       # NestJS backend example (Firestore), tested in CI
+  expo/                         # Expo phone sign-in example with a Node server (Firestore), tested in CI
 scripts/
   example-test/                 # Emulator test helper for examples/* and src/*.emulator.test.ts
 .github/
   workflows/
-    release.yml                 # CI/CD release workflow
+    release.yml                 # Release workflow (manual: workflow_dispatch)
     ci.yml                      # CI workflow for PRs (checks, Better Auth compat matrix with emulator tests, examples matrix)
 ```
 
@@ -235,8 +237,13 @@ Follow Conventional Commits format:
 
 ### What publishes a release
 
-`semantic-release` publishes from `feat` (minor) and `fix` (patch) commits.
-`chore`, `docs`, and `test` never publish, and never appear in the changelog.
+Nothing publishes on merge. A maintainer runs the Release workflow by hand
+(`gh workflow run release.yml -R yultyyev/better-auth-firebase-auth`), and
+`semantic-release` then publishes from the commits on `main` since the last tag:
+`feat` (minor), `fix` (patch) and `docs(readme)` (patch, because npmjs.com shows
+the README from the published package). `chore`, `test`, and `docs` with any
+other scope never publish, and never appear in the changelog. See
+[.github/RELEASE.md](./.github/RELEASE.md).
 
 Dependency bumps land as `chore(deps)` / `chore(deps-dev)` and are inert on
 purpose: the package ships only `dist/` and declares every runtime dependency
