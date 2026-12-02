@@ -17,6 +17,9 @@ This is a standalone plugin for Better Auth with the following structure:
   - `*.test.ts` - Test files
 - `/examples` - Example applications demonstrating plugin usage
   - `/nextjs` - Minimal Next.js integration example
+  - `/nestjs` - NestJS backend example with Firestore; CI runs its integration test
+  - `/expo` - Expo app with phone sign-in and a Node server with Firestore; CI runs its integration test
+- `/scripts/example-test` - Shared emulator test helper for the examples and the plugin's emulator tests
 - `/dist` - Built output (generated)
 - `README.md` - Main documentation
 - `AGENTS.md` - AI assistant guidelines
@@ -105,6 +108,13 @@ pnpm lint:fix
    pnpm test
    ```
 
+   If you changed how a sign-in behaves, also run the sign-in flows against
+   the Firebase Auth emulator (downloads `firebase-tools` on first run; no
+   Java needed):
+   ```bash
+   pnpm test:emulator
+   ```
+
 5. Ensure the build works:
    ```bash
    pnpm build
@@ -165,7 +175,8 @@ pnpm lint:fix
 
 All contributions must include appropriate tests. Follow these guidelines:
 
-- Write unit tests for new features
+- Write unit tests for new features (`src/*.test.ts`, Firebase mocked)
+- Test sign-in behavior against the Firebase Auth emulator too, in `src/firebase-auth-plugin.emulator.test.ts`: a real Better Auth instance and firebase-admin, nothing mocked. Run it with `pnpm test:emulator`. CI runs it on Better Auth 1.5, 1.6, 1.7.2 and the latest 1.7. Known plugin bugs are pinned there with `expectKnownBug(bug, assertion)`, which throws once a fix makes the assertion pass; then replace it with the plain assertion
 - Ensure all tests pass before submitting a pull request
 - Update existing tests if your changes affect their behavior
 - Follow the existing test patterns and structure
@@ -173,6 +184,7 @@ All contributions must include appropriate tests. Follow these guidelines:
   - `serverSideOnly: true` and `false`
   - `useClientSideTokens: true` and `false`
   - `overrideEmailPasswordFlow: true` and `false`
+- If your change affects how an app integrates the plugin, run the example tests: `pnpm test:example nestjs`, `pnpm test:example nextjs` and `pnpm test:example expo` (needs Java 21+ for the Firebase emulators). CI runs them on pull requests to `main`
 
 ## Adding New Authentication Methods
 
@@ -245,7 +257,7 @@ When making changes that affect usage:
 
 ## Example Project
 
-The `/examples/nextjs` directory contains a working Next.js integration. When adding features:
+The `/examples/nextjs` directory contains a working Next.js integration, `/examples/nestjs` a NestJS backend with Firestore whose code the README's NestJS section quotes, and `/examples/expo` an Expo app with phone sign-in and a Node server whose code the README's Expo / React Native section quotes. The NestJS and Expo examples' `test/` folders sign in through the running server against the Firebase emulators (`pnpm test:example nestjs`, `pnpm test:example expo`). When adding features:
 
 - Update the example if your changes affect integration
 - Ensure the example still works after your changes

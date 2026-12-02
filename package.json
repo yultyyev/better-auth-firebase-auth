@@ -35,10 +35,12 @@
     "build": "tsc -p tsconfig.build.json",
     "clean": "rimraf dist",
     "test": "vitest run",
+    "test:emulator": "./scripts/example-test/run.sh --only auth -- pnpm exec vitest run --config vitest.emulator.config.ts",
     "lint": "biome check --formatter-enabled=false",
     "lint:fix": "biome check --write",
     "lint:fix:unsafe": "biome check --write --unsafe",
     "verify:pack": "./scripts/verify-pack.sh",
+    "test:example": "./scripts/example-test/run.sh",
     "prepublishOnly": "pnpm run build"
   },
   "engines": {
@@ -64,6 +66,9 @@
     "google-signin",
     "authentication",
     "nextjs",
+    "nestjs",
+    "expo",
+    "react-native",
     "oauth",
     "session",
     "typescript"
