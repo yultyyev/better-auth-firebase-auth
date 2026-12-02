@@ -527,6 +527,32 @@ const getFirebaseApp = async (
 		: apps[0];
 };
 
+/** The codes Node and bundlers give an import of a package that isn't installed. */
+const MODULE_NOT_FOUND_CODES = new Set([
+	"ERR_MODULE_NOT_FOUND",
+	"MODULE_NOT_FOUND",
+]);
+
+/**
+ * `firebase` is an optional peer dependency, so package managers don't
+ * install it. A server that uses it would otherwise start and then fail every
+ * request that needs it, so a missing package fails startup instead. Other
+ * load errors are left to the requests, which log them.
+ */
+const assertFirebaseInstalled = async (): Promise<void> => {
+	try {
+		await import("firebase/app");
+	} catch (error) {
+		const code = (error as { code?: unknown } | null)?.code;
+		if (typeof code === "string" && MODULE_NOT_FOUND_CODES.has(code)) {
+			throw new Error(
+				"[better-auth-firebase-auth] firebaseConfig is set, so the plugin needs the `firebase` package for server-side sign-in, password reset and overrideEmailPasswordFlow, but it isn't installed. Install it in the app that runs the server: npm install firebase",
+				{ cause: error },
+			);
+		}
+	}
+};
+
 /**
  * Firebase's errors for a password reset email that are the same for every
  * address, so an error response to them can't tell whether an address has an
@@ -1094,10 +1120,15 @@ export const firebaseAuthPlugin = (
 
 	return {
 		id: "firebase-auth",
-		init: (ctx) => {
+		init: async (ctx) => {
 			if (migrationChecks) {
 				// Fire and forget: never block or fail startup over a diagnostic.
 				void warnIfIssuerBackfillNeeded(ctx);
+			}
+			// The endpoints and the email/password hooks are what load `firebase`,
+			// and only when firebaseConfig is set.
+			if (firebaseConfig && (!serverSideOnly || overrideEmailPasswordFlow)) {
+				await assertFirebaseInstalled();
 			}
 		},
 		...(Object.keys(endpoints).length > 0 && { endpoints }),
