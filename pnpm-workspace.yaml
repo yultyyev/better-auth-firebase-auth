@@ -1,6 +1,6 @@
 packages:
   - .
-  - examples/minimal
+  - examples/nextjs
 
 allowBuilds:
   "@firebase/util": false
@@ -48,7 +48,7 @@ auditConfig:
     - GHSA-vfj7-8cjw-p6xm
     # minimatch < 11.0.1. The overrides above move every 9.x and 10.x copy to
     # 11. What is left is 3.1.5, pulled in only by eslint-config-next's plugins
-    # in examples/minimal. 3.x predates the optimizationLevel preprocessing
+    # in examples/nextjs. 3.x predates the optimizationLevel preprocessing
     # (firstPhasePreProcess) the advisory is about, and moving it to 11 would
     # break those plugins, which call the 3.x default export.
     - GHSA-g3hv-75wg-m249
