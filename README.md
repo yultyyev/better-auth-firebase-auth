@@ -2,6 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/yultyyev/better-auth-firebase-auth)](https://skills.sh/yultyyev/better-auth-firebase-auth)
 [![npm version](https://img.shields.io/npm/v/better-auth-firebase-auth.svg)](https://www.npmjs.com/package/better-auth-firebase-auth)
+[![npm weekly downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.npmjs.org%2Fdownloads%2Fpoint%2Flast-week%2Fbetter-auth-firebase-auth&query=%24.downloads&label=downloads&suffix=%2Fweek&labelColor=CB3837&color=CB3837&logo=npm&logoColor=white)](https://www.npmjs.com/package/better-auth-firebase-auth)
 [![CI](https://github.com/yultyyev/better-auth-firebase-auth/actions/workflows/ci.yml/badge.svg)](https://github.com/yultyyev/better-auth-firebase-auth/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
