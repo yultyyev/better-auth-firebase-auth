@@ -79,6 +79,7 @@ The project is complete and includes:
   - `src/cli.ts` - `npx better-auth-firebase-auth backfill-account-issuers` CLI (Better Auth 1.7 `account.issuer` backfill)
 - **Tests:**
   - `src/firebase-auth-plugin.test.ts` - Server plugin tests
+  - `src/firebase-auth-plugin.firebase-missing.test.ts` - Startup check with `firebase` failing to load
   - `src/firebase-auth-client-plugin.test.ts` - Client plugin tests
   - `src/cli.test.ts` - CLI tests
 - **CI/CD:** GitHub Actions workflows for testing and releases
@@ -188,6 +189,8 @@ if (!token) {
 - When `overrideEmailPasswordFlow: true`, `firebaseConfig` is required
 - All endpoints should be conditionally registered based on `serverSideOnly` flag
 - Password reset requires Firebase Client SDK (needs `firebaseConfig`)
+- `firebase` and `firebase-admin` are optional peers (`peerDependenciesMeta`); `/client` must not import either at runtime
+- Import `firebase/*` only inside a `try`, so bundlers treat it as optional; when `firebaseConfig` is in use, `init` loads `firebase` and fails if it can't
 - Hooks intercept Better Auth's `/sign-in/email` and `/sign-up/email` endpoints when `overrideEmailPasswordFlow: true`
 
 ## Code Style

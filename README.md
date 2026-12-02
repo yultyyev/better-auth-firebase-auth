@@ -26,7 +26,7 @@
    npm install better-auth-firebase-auth better-auth firebase firebase-admin
    ```
 
-   Both Firebase SDKs are optional peer dependencies, so package managers don't add them for you: install them yourself as above. The server needs `firebase-admin`, plus `firebase` when it sets `firebaseConfig`; without it the plugin stops the server at startup. A client-only app that signs in against a separate Better Auth server, such as an Expo app on React Native Firebase, imports only `better-auth-firebase-auth/client` and needs neither: `npm install better-auth-firebase-auth better-auth`.
+   Both Firebase SDKs are optional peer dependencies, so package managers don't add them for you: install them yourself as above. The server needs `firebase-admin`, plus `firebase` when it sets `firebaseConfig`; without it, Better Auth fails to initialize. A client-only app that signs in against a separate Better Auth server, such as an Expo app on React Native Firebase, imports only `better-auth-firebase-auth/client` and needs neither: `npm install better-auth-firebase-auth better-auth`.
 
 2. **Turn on a sign-in method** in [Firebase Console](https://console.firebase.google.com/) → **Authentication** → **Sign-in method**. This example uses **Google**.
 
