@@ -128,8 +128,11 @@ pnpm lint:fix
    map or an unresolvable specifier in `dist/`. This packs the tarball,
    installs it into a throwaway consumer next to the peer deps, and checks
    that every entry point resolves from ESM and CJS and still carries its
-   types under both `nodenext` and `bundler` module resolution. CI runs it on
-   every pull request.
+   types under both `nodenext` and `bundler` module resolution. A second
+   consumer installs it next to `better-auth` alone, since `firebase` and
+   `firebase-admin` are optional peers: `/client` must load and type-check
+   without either, and a server that sets `firebaseConfig` without `firebase`
+   must refuse to start. CI runs it on every pull request.
 
 8. Commit your changes with a descriptive message following Conventional Commits format:
    ```bash

@@ -76,6 +76,14 @@
     "firebase-admin": ">=13",
     "typescript": ">=5.0.0"
   },
+  "peerDependenciesMeta": {
+    "firebase": {
+      "optional": true
+    },
+    "firebase-admin": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
     "@semantic-release/changelog": "^7.0.0",
