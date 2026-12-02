@@ -78,7 +78,8 @@ The project is complete and includes:
   - `src/index.ts` - Main exports
   - `src/cli.ts` - `npx better-auth-firebase-auth backfill-account-issuers` CLI (Better Auth 1.7 `account.issuer` backfill)
 - **Tests:**
-  - `src/firebase-auth-plugin.test.ts` - Server plugin tests
+  - `src/firebase-auth-plugin.test.ts` - Server plugin tests (Firebase mocked)
+  - `src/firebase-auth-plugin.emulator.test.ts` - Server plugin sign-in flows against the Firebase Auth emulator, nothing mocked (`pnpm test:emulator`)
   - `src/firebase-auth-plugin.firebase-missing.test.ts` - Startup check with `firebase` failing to load
   - `src/firebase-auth-client-plugin.test.ts` - Client plugin tests
   - `src/cli.test.ts` - CLI tests
@@ -86,7 +87,8 @@ The project is complete and includes:
 - **Examples:**
   - `examples/nextjs/` - Minimal Next.js example project (no database); CI signs in through it against the Auth emulator
   - `examples/nestjs/` - NestJS backend with Firestore (`better-auth-firestore`); the README's NestJS section quotes it
-  - `scripts/example-test/` - Shared integration-test helper: runs `examples/<name>/test/*.test.mjs` against the Firebase Auth and Firestore emulators
+  - `examples/expo/` - Expo app (development build) with phone sign-in through React Native Firebase and `@better-auth/expo`, plus a Node server in `server/` with Firestore; the README's Expo / React Native section quotes it
+  - `scripts/example-test/` - Shared emulator test helper: runs `examples/<name>/test/*.test.mjs` against the Firebase Auth and Firestore emulators, and the plugin's `src/*.emulator.test.ts` against the Auth emulator
 
 ## Project Structure
 
@@ -100,12 +102,13 @@ src/
 examples/
   nextjs/                       # Minimal Next.js example project
   nestjs/                       # NestJS backend example (Firestore), tested in CI
+  expo/                         # Expo phone sign-in example with a Node server (Firestore), tested in CI
 scripts/
-  example-test/                 # Emulator integration-test helper for examples/*
+  example-test/                 # Emulator test helper for examples/* and src/*.emulator.test.ts
 .github/
   workflows/
-    release.yml                 # CI/CD release workflow
-    ci.yml                      # CI workflow for PRs (checks, Better Auth compat matrix, examples matrix)
+    release.yml                 # Release workflow (manual: workflow_dispatch)
+    ci.yml                      # CI workflow for PRs (checks, Better Auth compat matrix with emulator tests, examples matrix)
 ```
 
 ## Key Implementation Patterns
@@ -192,6 +195,8 @@ if (!token) {
 - `firebase` and `firebase-admin` are optional peers (`peerDependenciesMeta`); `/client` must not import either at runtime
 - Import `firebase/*` only inside a `try`, so bundlers treat it as optional; when `firebaseConfig` is in use, `init` loads `firebase` and fails if it can't
 - Hooks intercept Better Auth's `/sign-in/email` and `/sign-up/email` endpoints when `overrideEmailPasswordFlow: true`
+- Those hooks answer the request themselves: Better Auth sends a before hook's return value (anything but `{ context }`) as the response, so they return `ctx.json(result)`, never `{ response }`. Better Auth 1.5 drops the response headers of a before hook that answers, so these routes set no session cookie there; `src/firebase-auth-plugin.emulator.test.ts` pins that with `expectKnownBug`
+- `overrideEmailPasswordFlow` and `serverSideOnly` need Better Auth 1.6+ (README says so); the plugin's own endpoints work on 1.5. The peer floor stays `>=1.5.0` until the next major drops 1.5 (`docs/backlog/drop-better-auth-1-5.md`)
 
 ## Code Style
 
@@ -210,13 +215,15 @@ if (!token) {
 - Test with both `useClientSideTokens: true` and `false`
 - Test with `overrideEmailPasswordFlow: true` and `false`
 - Test with `serverSideOnly: true` and `false`
+- Sign-in behavior goes in `src/firebase-auth-plugin.emulator.test.ts` too: it runs a real Better Auth instance and firebase-admin against the Firebase Auth emulator, with tokens from `scripts/example-test/helper.mjs` (`signUpWithEmail`, `signInWithPhone`, `signInWithGoogle`, `oobCodeFor`). Every sign-in checks the session cookie, get-session, and the user and account rows. Known plugin bugs are pinned with `expectKnownBug(bug, assertion)`, which throws once a fix makes the assertion pass; then replace it with the plain assertion. `pnpm test` leaves these tests out; CI runs them on every Better Auth version in the compat matrix
 - Examples with a `test/` folder get an integration test through `scripts/example-test/helper.mjs`. It installs the packed tarball into a copy of the example, starts it, and signs in against the Firebase Auth and Firestore emulators. Add the example to the `examples` matrix in `.github/workflows/ci.yml`
 
 ## Build Commands
 
 - `pnpm install` - Install dependencies
 - `pnpm build` - Build the project
-- `pnpm test` - Run tests
+- `pnpm test` - Run the unit tests (Firebase mocked)
+- `pnpm test:emulator` - Run `src/*.emulator.test.ts` against the Firebase Auth emulator (Node only, no Java)
 - `pnpm test:example <name>` - Run `examples/<name>/test` against the Firebase emulators (needs Java 21+)
 - `pnpm lint` - Check for linting issues
 - `pnpm lint:fix` - Fix auto-fixable linting issues
@@ -233,8 +240,13 @@ Follow Conventional Commits format:
 
 ### What publishes a release
 
-`semantic-release` publishes from `feat` (minor) and `fix` (patch) commits.
-`chore`, `docs`, and `test` never publish, and never appear in the changelog.
+Nothing publishes on merge. A maintainer runs the Release workflow by hand
+(`gh workflow run release.yml -R yultyyev/better-auth-firebase-auth`), and
+`semantic-release` then publishes from the commits on `main` since the last tag:
+`feat` (minor), `fix` (patch) and `docs(readme)` (patch, because npmjs.com shows
+the README from the published package). `chore`, `test`, and `docs` with any
+other scope never publish, and never appear in the changelog. See
+[.github/RELEASE.md](./.github/RELEASE.md).
 
 Dependency bumps land as `chore(deps)` / `chore(deps-dev)` and are inert on
 purpose: the package ships only `dist/` and declares every runtime dependency

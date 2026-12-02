@@ -1096,7 +1096,10 @@ export const firebaseAuthPlugin = (
 
 			const result = await createOrUpdateUser(
 				ctx,
-				decodedToken,
+				// The ID token was minted before updateProfile, so it has no name yet.
+				isSignUp && name && !decodedToken.name
+					? { ...decodedToken, name }
+					: decodedToken,
 				idToken,
 				sessionExpiresInDays,
 			);
@@ -1104,22 +1107,18 @@ export const firebaseAuthPlugin = (
 			return ctx.json(result);
 		};
 
+		// Better Auth sends a before hook's return value (anything but
+		// `{ context }`) as the response, so the hooks return the answer itself.
 		hooks.before?.push(
 			{
 				matcher: (context) =>
 					context.path?.startsWith("/sign-in/email") ?? false,
-				handler: createAuthMiddleware(async (ctx) => {
-					const response = await handleEmailAuth(ctx, false);
-					return { response };
-				}),
+				handler: createAuthMiddleware((ctx) => handleEmailAuth(ctx, false)),
 			},
 			{
 				matcher: (context) =>
 					context.path?.startsWith("/sign-up/email") ?? false,
-				handler: createAuthMiddleware(async (ctx) => {
-					const response = await handleEmailAuth(ctx, true);
-					return { response };
-				}),
+				handler: createAuthMiddleware((ctx) => handleEmailAuth(ctx, true)),
 			},
 		);
 	}
