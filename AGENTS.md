@@ -61,6 +61,7 @@ When adding new providers, follow the `signInWithGoogle` endpoint pattern as a r
 ### Important Notes
 
 - All Firebase authentication methods use `providerId: "firebase"` in account records
+- A user's `emailVerified` only goes up: a token for the stored address can verify it but never unverify it, so Better Auth's own email verification sticks
 - `accountId` is the Firebase UID; on Better Auth 1.7.0 – 1.7.2 rows also carry `issuer: FIREBASE_ACCOUNT_ISSUER` (`"local:oauth:firebase"`)
 - User, account, and session operations all go through `internalAdapter` (not `adapter`) for proper database hooks and secondary storage support
 - Better Auth 1.7 replaced `findOAuthUser` with `findAccountOwnerByKey`. 1.7.0 – 1.7.2 key accounts by `(issuer, accountId)` and declare a required `account.issuer` field; 1.5 – 1.6 and 1.7.3+ key them by `(providerId, accountId)`. `findFirebaseAccountOwner` in `src/firebase-auth-plugin.ts` feature-detects both (`findAccountOwnerByKey` on the internal adapter, `issuer` in `context.tables.account.fields`) so one build supports every line. CI runs the tests against 1.5, 1.6, 1.7.2, and the latest 1.7 — keep that matrix green when touching the lookup
@@ -157,7 +158,7 @@ import { createAuthMiddleware } from "better-auth/api";
 hooks: {
 	before: [
 		{
-			matcher: (context) => context.path.startsWith("/sign-in/email"),
+			matcher: (context) => context.path === "/sso/register",
 			handler: createAuthMiddleware(async (ctx) => {
 				// Implementation
 				return { context: ctx };
@@ -185,15 +186,15 @@ if (!token) {
 
 ## Important Constraints
 
-- When `serverSideOnly: true`, endpoints are NOT registered
+- When `serverSideOnly: true`, none of the `/firebase-auth/*` endpoints are registered (the `overrideEmailPasswordFlow` email routes still are)
 - When `serverSideOnly: true`, client plugin returns empty object from `getActions`
 - When `useClientSideTokens: false`, `firebaseConfig` is required
 - When `overrideEmailPasswordFlow: true`, `firebaseConfig` is required
-- All endpoints should be conditionally registered based on `serverSideOnly` flag
+- All `/firebase-auth/*` endpoints should be conditionally registered based on `serverSideOnly` flag
 - Password reset requires Firebase Client SDK (needs `firebaseConfig`)
-- Hooks intercept Better Auth's `/sign-in/email` and `/sign-up/email` endpoints when `overrideEmailPasswordFlow: true`
-- Those hooks answer the request themselves: Better Auth sends a before hook's return value (anything but `{ context }`) as the response, so they return `ctx.json(result)`, never `{ response }`. Better Auth 1.5 drops the response headers of a before hook that answers, so these routes set no session cookie there; `src/firebase-auth-plugin.emulator.test.ts` pins that with `expectKnownBug`
-- `overrideEmailPasswordFlow` and `serverSideOnly` need Better Auth 1.6+ (README says so); the plugin's own endpoints work on 1.5. The peer floor stays `>=1.5.0` until the next major drops 1.5 (`docs/backlog/drop-better-auth-1-5.md`)
+- `overrideEmailPasswordFlow: true` registers endpoints keyed `signInEmail` and `signUpEmail`, which replace Better Auth's `/sign-in/email` and `/sign-up/email` (plugin endpoints win over core ones with the same key)
+- Keep them endpoints, not before hooks: a before hook that answers a request skips the route's middleware (Better Auth's `formCsrfMiddleware`) and other plugins' after hooks (two-factor). Inside them, keep Better Auth's own rules for these routes (`disableSignUp`, `requireEmailVerification`); `src/firebase-auth-plugin.emulator.test.ts` checks each rule, two-factor and cross-site form posts
+- The `better-auth` peer floor stays `>=1.5.0` until the next major drops 1.5 (`docs/backlog/drop-better-auth-1-5.md`)
 
 ## Code Style
 

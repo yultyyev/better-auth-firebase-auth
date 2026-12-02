@@ -8,6 +8,7 @@ import {
 	APIError,
 	createAuthEndpoint,
 	createAuthMiddleware,
+	formCsrfMiddleware,
 } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
 import type { FirebaseOptions } from "firebase/app";
@@ -356,15 +357,21 @@ const isEarlierAccountOfPhoneNumber = async (
 	return true;
 };
 
-export const createOrUpdateUser = async (
+/**
+ * Finds or creates the Better Auth user for a verified Firebase token and
+ * links the token's Firebase account to it. Creates no session.
+ */
+const linkFirebaseUser = async (
 	ctx: GenericEndpointContext,
 	decodedToken: DecodedToken,
 	idToken: string,
-	sessionExpiresInDays: number = 7,
 	// Set by sign-in-with-phone when `decodedToken.email` came from
 	// `getPhoneUserFallbackEmail` because the token carried no email.
 	phoneFallbackEmail?: { firebaseAdminAuth: FirebaseUserLookup },
-): Promise<AuthResponse> => {
+	// false: refuse instead of creating a Better Auth user, as Better Auth's
+	// own /sign-in/email does for an email without one.
+	allowNewUser = true,
+): Promise<User> => {
 	const { internalAdapter } = ctx.context;
 	const keyedByIssuer = accountsKeyedByIssuer(ctx.context.tables);
 
@@ -430,6 +437,13 @@ export const createOrUpdateUser = async (
 		}
 	}
 
+	if (!user && !allowNewUser) {
+		throw new APIError("UNAUTHORIZED", {
+			code: "INVALID_EMAIL_OR_PASSWORD",
+			message: "Invalid email or password",
+		});
+	}
+
 	if (!user) {
 		user = await internalAdapter.createUser(
 			{
@@ -447,10 +461,12 @@ export const createOrUpdateUser = async (
 		);
 	} else {
 		// Only a token for the stored address may verify it: a Firebase account
-		// whose email changed must not mark the old address as verified.
+		// whose email changed must not mark the old address as verified. A
+		// token never unverifies it either: Better Auth's own email
+		// verification proves the address as well.
 		const emailVerified =
 			decodedToken.email?.toLowerCase() === user.email?.toLowerCase()
-				? (decodedToken.email_verified ?? user.emailVerified)
+				? decodedToken.email_verified === true || user.emailVerified
 				: user.emailVerified;
 		if (emailVerified && !user.emailVerified) {
 			// First proof that this user owns the address: end sessions opened
@@ -494,21 +510,37 @@ export const createOrUpdateUser = async (
 		});
 	}
 
-	const session = await internalAdapter.createSession(user.id, undefined, {
-		expiresAt: new Date(
-			Date.now() + 1000 * 60 * 60 * 24 * sessionExpiresInDays,
-		),
-	});
+	return user;
+};
+
+/** The user as the plugin's sign-in responses show it. */
+const userOutput = (user: User): AuthResponse["user"] => ({
+	id: user.id,
+	email: user.email,
+	name: user.name,
+	image: user.image || null,
+});
+
+/** Creates a session for `user`, sets its cookie, and returns the sign-in response. */
+const startSession = async (
+	ctx: GenericEndpointContext,
+	user: User,
+	sessionExpiresInDays: number,
+): Promise<AuthResponse> => {
+	const session = await ctx.context.internalAdapter.createSession(
+		user.id,
+		undefined,
+		{
+			expiresAt: new Date(
+				Date.now() + 1000 * 60 * 60 * 24 * sessionExpiresInDays,
+			),
+		},
+	);
 
 	await setSessionCookie(ctx, { session, user });
 
 	return {
-		user: {
-			id: user.id,
-			email: user.email,
-			name: user.name,
-			image: user.image || null,
-		},
+		user: userOutput(user),
 		session: {
 			id: session.id,
 			expiresAt: session.expiresAt,
@@ -516,6 +548,21 @@ export const createOrUpdateUser = async (
 		},
 	};
 };
+
+export const createOrUpdateUser = async (
+	ctx: GenericEndpointContext,
+	decodedToken: DecodedToken,
+	idToken: string,
+	sessionExpiresInDays: number = 7,
+	// Set by sign-in-with-phone when `decodedToken.email` came from
+	// `getPhoneUserFallbackEmail` because the token carried no email.
+	phoneFallbackEmail?: { firebaseAdminAuth: FirebaseUserLookup },
+): Promise<AuthResponse> =>
+	startSession(
+		ctx,
+		await linkFirebaseUser(ctx, decodedToken, idToken, phoneFallbackEmail),
+		sessionExpiresInDays,
+	);
 
 const getFirebaseApp = async (
 	firebaseConfig: FirebaseOptions,
@@ -985,12 +1032,11 @@ export const firebaseAuthPlugin = (
 			);
 		}
 
-		type MiddlewareCtx = Parameters<
-			Parameters<typeof createAuthMiddleware>[0]
-		>[0];
-
-		const handleEmailAuth = async (ctx: MiddlewareCtx, isSignUp: boolean) => {
-			const { email, password, name } = ctx.body as {
+		const handleEmailAuth = async (
+			ctx: GenericEndpointContext,
+			isSignUp: boolean,
+		) => {
+			const { email, password, name } = (ctx.body ?? {}) as {
 				email: string;
 				password: string;
 				name?: string;
@@ -999,6 +1045,16 @@ export const firebaseAuthPlugin = (
 			if (!email || !password) {
 				throw new APIError("BAD_REQUEST", {
 					message: "email and password are required",
+				});
+			}
+
+			const emailAndPassword = ctx.context.options.emailAndPassword;
+			// Better Auth's own sign-up refuses here too; check before Firebase
+			// creates a user.
+			if (isSignUp && emailAndPassword?.disableSignUp) {
+				throw new APIError("BAD_REQUEST", {
+					code: "EMAIL_PASSWORD_SIGN_UP_DISABLED",
+					message: "Email and password sign up is not enabled",
 				});
 			}
 
@@ -1055,32 +1111,72 @@ export const firebaseAuthPlugin = (
 				);
 			}
 
-			const result = await createOrUpdateUser(
+			const user = await linkFirebaseUser(
 				ctx,
 				// The ID token was minted before updateProfile, so it has no name yet.
 				isSignUp && name && !decodedToken.name
 					? { ...decodedToken, name }
 					: decodedToken,
 				idToken,
-				sessionExpiresInDays,
+				undefined,
+				// Under disableSignUp, sign-in doesn't create users either.
+				isSignUp || !emailAndPassword?.disableSignUp,
 			);
 
-			return ctx.json(result);
+			// As in Better Auth's own routes: sign-up succeeds without a session
+			// under requireEmailVerification or autoSignIn: false, and sign-in
+			// under requireEmailVerification needs the address the user signed in
+			// with verified, by Firebase or by Better Auth's own email
+			// verification. The Better Auth user can still hold an earlier
+			// address, whose flag doesn't count.
+			if (
+				isSignUp &&
+				(emailAndPassword?.requireEmailVerification ||
+					emailAndPassword?.autoSignIn === false)
+			) {
+				return ctx.json({ user: userOutput(user), session: null });
+			}
+			const signedInAddressVerified =
+				decodedToken.email_verified === true ||
+				(user.emailVerified &&
+					decodedToken.email?.toLowerCase() === user.email.toLowerCase());
+			if (
+				emailAndPassword?.requireEmailVerification &&
+				!signedInAddressVerified
+			) {
+				throw new APIError("FORBIDDEN", {
+					code: "EMAIL_NOT_VERIFIED",
+					message: "Email not verified",
+				});
+			}
+
+			return ctx.json(await startSession(ctx, user, sessionExpiresInDays));
 		};
 
-		// Better Auth sends a before hook's return value (anything but
-		// `{ context }`) as the response, so the hooks return the answer itself.
-		hooks.before?.push(
-			{
-				matcher: (context) =>
-					context.path?.startsWith("/sign-in/email") ?? false,
-				handler: createAuthMiddleware((ctx) => handleEmailAuth(ctx, false)),
+		// These replace Better Auth's own /sign-in/email and /sign-up/email
+		// (plugin endpoints win over core ones with the same key), so Better
+		// Auth's pipeline runs around them as it does around its own: the form
+		// CSRF check, other plugins' hooks such as two-factor, and the session
+		// cookie. Like the core routes, they take form posts.
+		const emailRouteOptions = {
+			method: "POST" as const,
+			use: [formCsrfMiddleware],
+			metadata: {
+				allowedMediaTypes: [
+					"application/x-www-form-urlencoded",
+					"application/json",
+				],
 			},
-			{
-				matcher: (context) =>
-					context.path?.startsWith("/sign-up/email") ?? false,
-				handler: createAuthMiddleware((ctx) => handleEmailAuth(ctx, true)),
-			},
+		};
+		endpoints.signInEmail = createAuthEndpoint(
+			"/sign-in/email",
+			emailRouteOptions,
+			(ctx) => handleEmailAuth(ctx, false),
+		);
+		endpoints.signUpEmail = createAuthEndpoint(
+			"/sign-up/email",
+			emailRouteOptions,
+			(ctx) => handleEmailAuth(ctx, true),
 		);
 	}
 

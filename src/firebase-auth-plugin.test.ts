@@ -219,7 +219,7 @@ describe("firebaseAuthPlugin", () => {
 			).toBe(true);
 		});
 
-		it("should register hooks when overrideEmailPasswordFlow is true with config", () => {
+		it("should replace Better Auth's email routes when overrideEmailPasswordFlow is true with config", () => {
 			const plugin = firebaseAuthPlugin({
 				overrideEmailPasswordFlow: true,
 				firebaseConfig: {
@@ -228,9 +228,11 @@ describe("firebaseAuthPlugin", () => {
 					projectId: "test-project",
 				},
 			});
-			expect(plugin.hooks).toBeDefined();
-			expect(plugin.hooks?.before).toBeDefined();
-			expect(plugin.hooks?.before?.length).toBe(3);
+			// Keyed like Better Auth's own endpoints, which plugin endpoints replace.
+			expect(plugin.endpoints?.signInEmail?.path).toBe("/sign-in/email");
+			expect(plugin.endpoints?.signUpEmail?.path).toBe("/sign-up/email");
+			// Only the SSO/SCIM guard is left as a before hook.
+			expect(plugin.hooks?.before?.length).toBe(1);
 		});
 	});
 
@@ -744,6 +746,28 @@ describe("firebaseAuthPlugin", () => {
 				expect(mockInternalAdapter.createUser).not.toHaveBeenCalled();
 				expect(mockInternalAdapter.linkAccount).toHaveBeenCalledWith(
 					expect.objectContaining({ userId: "user-123" }),
+				);
+			});
+
+			it("should keep a verified email verified when the token says unverified", async () => {
+				// E.g. verified through Better Auth's own email verification, which
+				// Firebase doesn't know about.
+				mockInternalAdapter.findOAuthUser.mockResolvedValue({
+					user: { ...mockUser, emailVerified: true },
+					linkedAccount: mockAccount,
+					accounts: [mockAccount],
+				});
+
+				const ctx = createMockCtx();
+				await createOrUpdateUser(
+					ctx as any,
+					{ ...mockDecodedToken, email_verified: false },
+					"id-token-abc",
+				);
+
+				expect(mockInternalAdapter.updateUser).toHaveBeenCalledWith(
+					"user-123",
+					expect.objectContaining({ emailVerified: true }),
 				);
 			});
 
@@ -1277,20 +1301,13 @@ describe("firebaseAuthPlugin", () => {
 			return plugin.hooks?.before ?? [];
 		};
 
-		it("should match /sign-in/email path", () => {
+		it("should leave /sign-in/email and /sign-up/email to the endpoints", () => {
+			// A before hook that answered these routes would skip Better Auth's
+			// form CSRF middleware and other plugins' after hooks.
 			const hooks = getHooks();
-			const match = hooks.find((h) =>
-				h.matcher({ path: "/sign-in/email" } as any),
-			);
-			expect(match).toBeDefined();
-		});
-
-		it("should match /sign-up/email path", () => {
-			const hooks = getHooks();
-			const match = hooks.find((h) =>
-				h.matcher({ path: "/sign-up/email" } as any),
-			);
-			expect(match).toBeDefined();
+			for (const path of ["/sign-in/email", "/sign-up/email"]) {
+				expect(hooks.some((h) => h.matcher({ path } as any))).toBe(false);
+			}
 		});
 
 		it("should NOT match unrelated paths", () => {
@@ -1366,6 +1383,23 @@ describe("firebaseAuthPlugin", () => {
 				firebaseAdminAuth: mockAdminAuth as any,
 			});
 			expect(plugin.endpoints?.signInWithPhone).toBeDefined();
+		});
+
+		it("should register only the email routes when serverSideOnly and overrideEmailPasswordFlow are on", () => {
+			const plugin = firebaseAuthPlugin({
+				firebaseAdminAuth: mockAdminAuth as any,
+				serverSideOnly: true,
+				overrideEmailPasswordFlow: true,
+				firebaseConfig: {
+					apiKey: "test-api-key",
+					authDomain: "test.firebaseapp.com",
+					projectId: "test-project",
+				},
+			});
+			expect(Object.keys(plugin.endpoints ?? {}).sort()).toEqual([
+				"signInEmail",
+				"signUpEmail",
+			]);
 		});
 
 		it("should not register signInWithPhone when serverSideOnly is true", () => {
@@ -1586,9 +1620,7 @@ describe("integration: firebaseAuthPlugin with betterAuth", async () => {
 			model: "account",
 			where: [{ field: "userId", value: victim.user.id }],
 		});
-		expect(
-			accounts.some((a: any) => a.providerId === "firebase"),
-		).toBe(false);
+		expect(accounts.some((a: any) => a.providerId === "firebase")).toBe(false);
 	});
 
 	it.each([
