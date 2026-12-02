@@ -368,6 +368,9 @@ const linkFirebaseUser = async (
 	// Set by sign-in-with-phone when `decodedToken.email` came from
 	// `getPhoneUserFallbackEmail` because the token carried no email.
 	phoneFallbackEmail?: { firebaseAdminAuth: FirebaseUserLookup },
+	// false: refuse instead of creating a Better Auth user, as Better Auth's
+	// own /sign-in/email does for an email without one.
+	allowNewUser = true,
 ): Promise<User> => {
 	const { internalAdapter } = ctx.context;
 	const keyedByIssuer = accountsKeyedByIssuer(ctx.context.tables);
@@ -434,6 +437,13 @@ const linkFirebaseUser = async (
 		}
 	}
 
+	if (!user && !allowNewUser) {
+		throw new APIError("UNAUTHORIZED", {
+			code: "INVALID_EMAIL_OR_PASSWORD",
+			message: "Invalid email or password",
+		});
+	}
+
 	if (!user) {
 		user = await internalAdapter.createUser(
 			{
@@ -451,10 +461,12 @@ const linkFirebaseUser = async (
 		);
 	} else {
 		// Only a token for the stored address may verify it: a Firebase account
-		// whose email changed must not mark the old address as verified.
+		// whose email changed must not mark the old address as verified. A
+		// token never unverifies it either: Better Auth's own email
+		// verification proves the address as well.
 		const emailVerified =
 			decodedToken.email?.toLowerCase() === user.email?.toLowerCase()
-				? (decodedToken.email_verified ?? user.emailVerified)
+				? decodedToken.email_verified === true || user.emailVerified
 				: user.emailVerified;
 		if (emailVerified && !user.emailVerified) {
 			// First proof that this user owns the address: end sessions opened
@@ -1106,13 +1118,17 @@ export const firebaseAuthPlugin = (
 					? { ...decodedToken, name }
 					: decodedToken,
 				idToken,
+				undefined,
+				// Under disableSignUp, sign-in doesn't create users either.
+				isSignUp || !emailAndPassword?.disableSignUp,
 			);
 
 			// As in Better Auth's own routes: sign-up succeeds without a session
 			// under requireEmailVerification or autoSignIn: false, and sign-in
-			// under requireEmailVerification needs a verified email. That's the
-			// address the user signed in with, so Firebase's flag decides: the
-			// Better Auth user can still hold an earlier, verified address.
+			// under requireEmailVerification needs the address the user signed in
+			// with verified, by Firebase or by Better Auth's own email
+			// verification. The Better Auth user can still hold an earlier
+			// address, whose flag doesn't count.
 			if (
 				isSignUp &&
 				(emailAndPassword?.requireEmailVerification ||
@@ -1120,9 +1136,13 @@ export const firebaseAuthPlugin = (
 			) {
 				return ctx.json({ user: userOutput(user), session: null });
 			}
+			const signedInAddressVerified =
+				decodedToken.email_verified === true ||
+				(user.emailVerified &&
+					decodedToken.email?.toLowerCase() === user.email.toLowerCase());
 			if (
 				emailAndPassword?.requireEmailVerification &&
-				decodedToken.email_verified !== true
+				!signedInAddressVerified
 			) {
 				throw new APIError("FORBIDDEN", {
 					code: "EMAIL_NOT_VERIFIED",

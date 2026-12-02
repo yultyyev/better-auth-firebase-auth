@@ -749,6 +749,28 @@ describe("firebaseAuthPlugin", () => {
 				);
 			});
 
+			it("should keep a verified email verified when the token says unverified", async () => {
+				// E.g. verified through Better Auth's own email verification, which
+				// Firebase doesn't know about.
+				mockInternalAdapter.findOAuthUser.mockResolvedValue({
+					user: { ...mockUser, emailVerified: true },
+					linkedAccount: mockAccount,
+					accounts: [mockAccount],
+				});
+
+				const ctx = createMockCtx();
+				await createOrUpdateUser(
+					ctx as any,
+					{ ...mockDecodedToken, email_verified: false },
+					"id-token-abc",
+				);
+
+				expect(mockInternalAdapter.updateUser).toHaveBeenCalledWith(
+					"user-123",
+					expect.objectContaining({ emailVerified: true }),
+				);
+			});
+
 			it("should not verify the stored email from a token for a different address", async () => {
 				mockInternalAdapter.findOAuthUser.mockResolvedValue({
 					user: { ...mockUser, emailVerified: false },
