@@ -183,7 +183,7 @@ All contributions must include appropriate tests. Follow these guidelines:
   - `serverSideOnly: true` and `false`
   - `useClientSideTokens: true` and `false`
   - `overrideEmailPasswordFlow: true` and `false`
-- If your change affects how an app integrates the plugin, run the example tests: `pnpm test:example nestjs` and `pnpm test:example expo` (needs Java 21+ for the Firebase emulators). CI runs them on pull requests to `main`
+- If your change affects how an app integrates the plugin, run the example tests: `pnpm test:example nestjs`, `pnpm test:example nextjs` and `pnpm test:example expo` (needs Java 21+ for the Firebase emulators). CI runs them on pull requests to `main`
 
 ## Adding New Authentication Methods
 
