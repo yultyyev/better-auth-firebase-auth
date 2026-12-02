@@ -517,26 +517,17 @@ export const createOrUpdateUser = async (
 	};
 };
 
-/** The codes Node and bundlers give an import of a package that isn't installed. */
-const MODULE_NOT_FOUND_CODES = new Set([
-	"ERR_MODULE_NOT_FOUND",
-	"MODULE_NOT_FOUND",
-]);
-
 /**
  * `firebase` is an optional peer dependency, so package managers don't
- * install it. A failed import of it that means the package is missing becomes
- * an error naming the package; any other error is returned as it is.
+ * install it. The error for a failed import of it names the package. Node,
+ * webpack and Vite each report a missing package differently (Vite's stub
+ * throws an Error without a code), so this wraps every failure.
  */
-const firebaseLoadError = (error: unknown): unknown => {
-	const code = (error as { code?: unknown } | null)?.code;
-	return typeof code === "string" && MODULE_NOT_FOUND_CODES.has(code)
-		? new Error(
-				"[better-auth-firebase-auth] firebaseConfig is set, so the plugin needs the `firebase` package for server-side sign-in, password reset and overrideEmailPasswordFlow, but it isn't installed. Install it in the app that runs the server: npm install firebase",
-				{ cause: error },
-			)
-		: error;
-};
+const firebaseLoadError = (error: unknown): Error =>
+	new Error(
+		"[better-auth-firebase-auth] firebaseConfig is set, so the plugin needs the `firebase` package for server-side sign-in, password reset and overrideEmailPasswordFlow, but it failed to load. Install it in the app that runs the server (npm install firebase); the cause says why it failed.",
+		{ cause: error },
+	);
 
 const getFirebaseApp = async (
 	firebaseConfig: FirebaseOptions,
@@ -556,19 +547,15 @@ const getFirebaseApp = async (
 };
 
 /**
- * A server that uses `firebase` but doesn't have it would start and then fail
- * every request that needs it, so a missing package fails startup instead.
- * Other load errors are left to the requests, which log them.
+ * A server that uses `firebase` but can't load it would start and then fail
+ * every request that needs it, so it fails startup instead.
  */
 const assertFirebaseInstalled = async (): Promise<void> => {
 	try {
 		await import("firebase/app");
 		await import("firebase/auth");
 	} catch (error) {
-		const loadError = firebaseLoadError(error);
-		if (loadError !== error) {
-			throw loadError;
-		}
+		throw firebaseLoadError(error);
 	}
 };
 
