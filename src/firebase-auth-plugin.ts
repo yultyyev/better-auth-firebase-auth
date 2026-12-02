@@ -1108,12 +1108,22 @@ export const firebaseAuthPlugin = (
 				idToken,
 			);
 
-			// As in Better Auth's own routes: with requireEmailVerification, an
-			// unverified email gets no session. Sign-up still succeeds.
-			if (emailAndPassword?.requireEmailVerification && !user.emailVerified) {
-				if (isSignUp) {
-					return ctx.json({ user: userOutput(user), session: null });
-				}
+			// As in Better Auth's own routes: sign-up succeeds without a session
+			// under requireEmailVerification or autoSignIn: false, and sign-in
+			// under requireEmailVerification needs a verified email. That's the
+			// address the user signed in with, so Firebase's flag decides: the
+			// Better Auth user can still hold an earlier, verified address.
+			if (
+				isSignUp &&
+				(emailAndPassword?.requireEmailVerification ||
+					emailAndPassword?.autoSignIn === false)
+			) {
+				return ctx.json({ user: userOutput(user), session: null });
+			}
+			if (
+				emailAndPassword?.requireEmailVerification &&
+				decodedToken.email_verified !== true
+			) {
 				throw new APIError("FORBIDDEN", {
 					code: "EMAIL_NOT_VERIFIED",
 					message: "Email not verified",

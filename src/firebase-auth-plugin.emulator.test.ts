@@ -12,7 +12,7 @@ import { twoFactor } from "better-auth/plugins";
 import { getTestInstance } from "better-auth/test";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
 	oobCodeFor,
 	PROJECT_ID,
@@ -533,9 +533,11 @@ describe("overrideEmailPasswordFlow keeps Better Auth's email-route rules", () =
 		);
 	});
 
-	it("signs up without a session under requireEmailVerification", async () => {
+	it("signs up without a session or a verification email under requireEmailVerification", async () => {
+		const sendVerificationEmail = vi.fn();
 		const app = await startAuth(override, {
 			emailAndPassword: { enabled: true, requireEmailVerification: true },
+			emailVerification: { sendOnSignUp: true, sendVerificationEmail },
 		});
 		const email = uniqueEmail("sign-up-unverified");
 
@@ -554,10 +556,89 @@ describe("overrideEmailPasswordFlow keeps Better Auth's email-route rules", () =
 		).toEqual([]);
 		expect(await firebaseHasUser(email)).toBe(true);
 		expect(await app.sessionsOf(email)).toEqual([]);
+		// Neither Better Auth's nor Firebase's verification email goes out.
+		expect(sendVerificationEmail).not.toHaveBeenCalled();
+		await expect(oobCodeFor(email, "VERIFY_EMAIL")).rejects.toThrow();
 	});
 
+	it("refuses sign-in under requireEmailVerification when the Firebase email changed to an unverified one", async () => {
+		const app = await startAuth(override, {
+			emailAndPassword: { enabled: true, requireEmailVerification: true },
+		});
+		const { email, password, uid } = await signUpWithEmail(
+			uniqueEmail("verified-before"),
+		);
+		await adminAuth.updateUser(uid, { emailVerified: true });
+		await app.expectSignedIn(
+			await app.post("/sign-in/email", { email, password }),
+			uid,
+		);
+		// The Better Auth user keeps its verified address; the new one isn't.
+		const changed = uniqueEmail("changed-unverified");
+		await adminAuth.updateUser(uid, { email: changed, emailVerified: false });
+		const sessionsBefore = (await app.sessionsOf(email)).length;
+
+		await app.expectRefused(
+			await app.post("/sign-in/email", { email: changed, password }),
+			403,
+			"Email not verified",
+		);
+		expect(await app.sessionsOf(email)).toHaveLength(sessionsBefore);
+	});
+
+	it("signs up without a session under autoSignIn: false", async () => {
+		const app = await startAuth(override, {
+			emailAndPassword: { enabled: true, autoSignIn: false },
+		});
+		const email = uniqueEmail("no-auto-sign-in");
+
+		const res = await app.post("/sign-up/email", {
+			email,
+			password: "override-password",
+			name: "New User",
+		});
+		const text = await res.text();
+		expect(res.status, text).toBe(200);
+		expect(JSON.parse(text)).toMatchObject({ user: { email }, session: null });
+		expect(
+			res.headers
+				.getSetCookie()
+				.filter((cookie) => cookie.startsWith(SESSION_COOKIE)),
+		).toEqual([]);
+		expect(await firebaseHasUser(email)).toBe(true);
+		expect(await app.sessionsOf(email)).toEqual([]);
+	});
+
+	/**
+	 * The cookies a browser keeps after applying these Set-Cookie headers in
+	 * order, as a cookie header.
+	 */
+	const cookiesKept = (setCookies: string[]) => {
+		const jar = new Map<string, string>();
+		for (const header of setCookies) {
+			const [pair = "", ...attributes] = header.split(";");
+			const name = pair.slice(0, pair.indexOf("=")).trim();
+			const value = pair.slice(pair.indexOf("=") + 1);
+			const expired = attributes.some((attribute) => {
+				const [key = "", setting = ""] = attribute.trim().split("=");
+				return (
+					(key.toLowerCase() === "max-age" && Number(setting) <= 0) ||
+					(key.toLowerCase() === "expires" && Date.parse(setting) <= Date.now())
+				);
+			});
+			if (expired || value === "") jar.delete(name);
+			else jar.set(name, value);
+		}
+		return [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
+	};
+
 	it("answers a user with two-factor on with the second-factor step, not a session", async () => {
-		const app = await startAuth(override, { plugins: [twoFactor()] });
+		// The cookie cache adds a session_data cookie that must not outlive the
+		// session the second-factor step deletes.
+		const app = await startAuth(override, {
+			plugins: [twoFactor()],
+			session: { cookieCache: { enabled: true } },
+		});
 		const { email, password, uid } = await signUpWithEmail(
 			uniqueEmail("two-factor"),
 		);
@@ -575,11 +656,9 @@ describe("overrideEmailPasswordFlow keeps Better Auth's email-route rules", () =
 		expect(res.status, text).toBe(200);
 		expect(JSON.parse(text)).toMatchObject({ twoFactorRedirect: true });
 		expect(await app.sessionsOf(email)).toHaveLength(sessionsBefore);
-		// Any session cookie it sends only clears the one the sign-in set.
-		for (const cookie of res.headers.getSetCookie()) {
-			if (!cookie.startsWith(SESSION_COOKIE)) continue;
-			expect(await app.getSession(cookie.split(";")[0] ?? "")).toBeNull();
-		}
+		// What a browser keeps from this response opens no session.
+		const kept = cookiesKept(res.headers.getSetCookie());
+		if (kept) expect(await app.getSession(kept)).toBeNull();
 	});
 
 	it.each(["/sign-up/email", "/sign-in/email"])(
