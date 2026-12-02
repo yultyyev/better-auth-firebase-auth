@@ -100,3 +100,53 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+  examples:
+    name: Example ${{ matrix.example }}
+    runs-on: ubuntu-latest
+    # Fail a hang fast instead of holding the runner for the 6-hour default.
+    timeout-minutes: 20
+    needs: checks
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each entry runs examples/<name>/test/*.test.mjs through
+        # scripts/example-test: the example is installed from this PR's packed
+        # tarball, built, started, and signed in against the Firebase Auth and
+        # Firestore emulators.
+        example: [nestjs]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.10.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      # The Firebase emulators run on the JVM; firebase-tools 15 needs Java 21+.
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Cache Firebase emulators
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('scripts/example-test/run.sh') }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test examples/${{ matrix.example }}
+        run: pnpm test:example ${{ matrix.example }}

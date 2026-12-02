@@ -39,6 +39,7 @@
     "lint:fix": "biome check --write",
     "lint:fix:unsafe": "biome check --write --unsafe",
     "verify:pack": "./scripts/verify-pack.sh",
+    "test:example": "./scripts/example-test/run.sh",
     "prepublishOnly": "pnpm run build"
   },
   "engines": {
@@ -64,6 +65,7 @@
     "google-signin",
     "authentication",
     "nextjs",
+    "nestjs",
     "oauth",
     "session",
     "typescript"

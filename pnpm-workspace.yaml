@@ -1,6 +1,7 @@
 packages:
   - .
   - examples/nextjs
+  - examples/nestjs
 
 allowBuilds:
   "@firebase/util": false

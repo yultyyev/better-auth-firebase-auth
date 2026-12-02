@@ -82,7 +82,10 @@ The project is complete and includes:
   - `src/firebase-auth-client-plugin.test.ts` - Client plugin tests
   - `src/cli.test.ts` - CLI tests
 - **CI/CD:** GitHub Actions workflows for testing and releases
-- **Example:** Minimal Next.js example project in `examples/nextjs/`
+- **Examples:**
+  - `examples/nextjs/` - Minimal Next.js example project
+  - `examples/nestjs/` - NestJS backend with Firestore (`better-auth-firestore`); the README's NestJS section quotes it
+  - `scripts/example-test/` - Shared integration-test helper: runs `examples/<name>/test/*.test.mjs` against the Firebase Auth and Firestore emulators
 
 ## Project Structure
 
@@ -95,10 +98,13 @@ src/
   cli.ts                        # backfill-account-issuers CLI (package bin)
 examples/
   nextjs/                       # Minimal Next.js example project
+  nestjs/                       # NestJS backend example (Firestore), tested in CI
+scripts/
+  example-test/                 # Emulator integration-test helper for examples/*
 .github/
   workflows/
     release.yml                 # CI/CD release workflow
-    ci.yml                      # CI workflow for PRs
+    ci.yml                      # CI workflow for PRs (checks, Better Auth compat matrix, examples matrix)
 ```
 
 ## Key Implementation Patterns
@@ -201,12 +207,14 @@ if (!token) {
 - Test with both `useClientSideTokens: true` and `false`
 - Test with `overrideEmailPasswordFlow: true` and `false`
 - Test with `serverSideOnly: true` and `false`
+- Examples with a `test/` folder get an integration test through `scripts/example-test/helper.mjs`. It installs the packed tarball into a copy of the example, starts it, and signs in against the Firebase Auth and Firestore emulators. Add the example to the `examples` matrix in `.github/workflows/ci.yml`
 
 ## Build Commands
 
 - `pnpm install` - Install dependencies
 - `pnpm build` - Build the project
 - `pnpm test` - Run tests
+- `pnpm test:example <name>` - Run `examples/<name>/test` against the Firebase emulators (needs Java 21+)
 - `pnpm lint` - Check for linting issues
 - `pnpm lint:fix` - Fix auto-fixable linting issues
 
