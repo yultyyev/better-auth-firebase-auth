@@ -683,6 +683,7 @@ export const firebaseAuthPlugin = (
 		firebaseAdminAuth,
 		firebaseConfig,
 		sessionExpiresInDays = 7,
+		checkRevoked = true,
 		migrationChecks = true,
 		passwordResetUrl,
 		getPhoneUserFallbackEmail = ({ uid }) => `${uid}@firebase.local`,
@@ -709,7 +710,7 @@ export const firebaseAuthPlugin = (
 
 				let decodedToken: DecodedToken;
 				try {
-					decodedToken = await adminAuth.verifyIdToken(idToken);
+					decodedToken = await adminAuth.verifyIdToken(idToken, checkRevoked);
 				} catch (error) {
 					throw firebaseAPIError(
 						ctx,
@@ -786,7 +787,12 @@ export const firebaseAuthPlugin = (
 
 				let decodedToken: DecodedToken;
 				try {
-					decodedToken = await adminAuth.verifyIdToken(idToken);
+					// A token the server just minted can't be revoked yet, and
+					// Firebase's password sign-in already refuses disabled users.
+					decodedToken = await adminAuth.verifyIdToken(
+						idToken,
+						useClientSideTokens && checkRevoked,
+					);
 				} catch (error) {
 					throw firebaseAPIError(
 						ctx,
@@ -822,7 +828,7 @@ export const firebaseAuthPlugin = (
 
 				let decodedToken: DecodedToken;
 				try {
-					decodedToken = await adminAuth.verifyIdToken(idToken);
+					decodedToken = await adminAuth.verifyIdToken(idToken, checkRevoked);
 				} catch (error) {
 					throw firebaseAPIError(
 						ctx,
@@ -1131,6 +1137,7 @@ export const firebaseAuthPlugin = (
 				}
 
 				idToken = await userCredential.user.getIdToken();
+				// Minted just now, so no revocation check (see signInWithEmail).
 				decodedToken = await adminAuth.verifyIdToken(idToken);
 			} catch (error) {
 				throw firebaseAPIError(

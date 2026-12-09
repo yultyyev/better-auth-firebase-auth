@@ -192,6 +192,7 @@ Remember to create the required Firestore composite index on the verification co
 | `overrideEmailPasswordFlow` | `false` | Replaces Better Auth's `/sign-in/email` and `/sign-up/email` with Firebase-checked versions; `disableSignUp`, `requireEmailVerification`, `autoSignIn: false`, two-factor and the form CSRF check still apply (not on the `/firebase-auth/*` endpoints). |
 | `serverSideOnly` | `false` | No `/firebase-auth/*` endpoints; sign in through the `overrideEmailPasswordFlow` email routes |
 | `sessionExpiresInDays` | `7` | Better Auth session lifetime |
+| `checkRevoked` | `true` | Refuses client-sent ID tokens that Firebase revoked or whose user is disabled; firebase-admin needs credentials that can read users (a service account), or every sign-in gets 401. `false` skips the check. |
 | `passwordResetUrl` | — | Custom URL for password reset page |
 | `getPhoneUserFallbackEmail` | `${uid}@firebase.local` | Stable email for phone-only users |
 

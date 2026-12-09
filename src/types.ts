@@ -9,6 +9,17 @@ export interface FirebaseAuthPluginOptions {
 	firebaseConfig?: FirebaseOptions;
 	sessionExpiresInDays?: number;
 	/**
+	 * Refuse an ID token the client sends if Firebase revoked it (for example
+	 * with `revokeRefreshTokens`) or its user is disabled. Firebase Admin's
+	 * `verifyIdToken` accepts such a token until it expires unless asked, so
+	 * this costs one Firebase Auth backend call per sign-in, and firebase-admin
+	 * needs credentials that can read users. Better Auth sessions created
+	 * before the revocation are not ended. Set to `false` to skip the check.
+	 *
+	 * @default true
+	 */
+	checkRevoked?: boolean;
+	/**
 	 * On startup, count Firebase account rows that still lack the `issuer`
 	 * value Better Auth 1.7.0 – 1.7.2 require and log one warning with the
 	 * exact remediation when any are found (two equality-only `count` reads per

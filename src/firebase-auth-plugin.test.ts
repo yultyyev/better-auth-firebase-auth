@@ -2137,6 +2137,123 @@ describe("integration: firebaseAuthPlugin with betterAuth", async () => {
 		},
 	);
 
+	describe("revoked tokens and disabled users", () => {
+		const CLIENT_TOKEN_PATHS = [
+			"/firebase-auth/sign-in-with-google",
+			"/firebase-auth/sign-in-with-email",
+			"/firebase-auth/sign-in-with-phone",
+		];
+		const phoneToken = { ...mockDecodedToken, phone_number: "+15555550100" };
+
+		/**
+		 * Firebase Admin as it behaves for a revoked token, or one of a disabled
+		 * user: verifyIdToken accepts it unless asked to check revocation.
+		 */
+		const refuseWhenCheckingRevocation = (code: string) => {
+			const error = Object.assign(
+				new Error(`Firebase refused the token (${code}).`),
+				{ code },
+			);
+			mockAdminAuth.verifyIdToken.mockImplementation(
+				async (_idToken: string, checkRevoked?: boolean) => {
+					if (checkRevoked) {
+						throw error;
+					}
+					return phoneToken;
+				},
+			);
+			return error;
+		};
+
+		it.each(
+			CLIENT_TOKEN_PATHS.flatMap((path) => [
+				[path, "auth/id-token-revoked"],
+				[path, "auth/user-disabled"],
+			]),
+		)(
+			"should refuse a token from %s that Firebase refuses with %s",
+			async (path, code) => {
+				const error = refuseWhenCheckingRevocation(code);
+				const log = vi.fn();
+				const { client } = await instanceLoggingTo(log);
+
+				const res = await client.$fetch(path, {
+					method: "POST",
+					body: { idToken: "revoked-token" },
+				});
+
+				expect(mockAdminAuth.verifyIdToken).toHaveBeenCalledWith(
+					"revoked-token",
+					true,
+				);
+				expect((res.error as any)?.status).toBe(401);
+				expect((res.error as any)?.message).toBe(
+					"Firebase token verification failed",
+				);
+				expect(setSessionCookie).not.toHaveBeenCalled();
+				expect(log).toHaveBeenCalledWith(
+					"error",
+					expect.stringContaining("[better-auth-firebase-auth]"),
+					{ name: "Error", code, message: error.message },
+				);
+			},
+		);
+
+		it.each(CLIENT_TOKEN_PATHS)(
+			"should skip the revocation check from %s when checkRevoked is false",
+			async (path) => {
+				refuseWhenCheckingRevocation("auth/id-token-revoked");
+				const { client } = await instanceLoggingTo(vi.fn(), {
+					checkRevoked: false,
+				});
+
+				const res = await client.$fetch(path, {
+					method: "POST",
+					body: { idToken: "revoked-token" },
+				});
+
+				expect(mockAdminAuth.verifyIdToken).toHaveBeenCalledWith(
+					"revoked-token",
+					false,
+				);
+				expect(res.error).toBeNull();
+				expect(setSessionCookie).toHaveBeenCalledOnce();
+			},
+		);
+
+		// The server mints these tokens itself a moment before verifying them, so
+		// they can't be revoked yet, and Firebase's password sign-in already
+		// refuses disabled users. Checking would only cost a backend call.
+		it.each([
+			["/firebase-auth/sign-in-with-email", { useClientSideTokens: false }],
+			["/sign-in/email", { overrideEmailPasswordFlow: true }],
+		] as const)(
+			"should not spend a revocation check on the token the server mints for %s",
+			async (path, options) => {
+				refuseWhenCheckingRevocation("auth/id-token-revoked");
+				vi.mocked(signInWithEmailAndPassword).mockResolvedValueOnce({
+					user: { getIdToken: vi.fn().mockResolvedValue("minted-token") },
+				} as any);
+				const { client } = await instanceLoggingTo(vi.fn(), options);
+
+				const res = await client.$fetch(path, {
+					method: "POST",
+					body: {
+						email: "integration@example.com",
+						password: "firebase-password-123",
+					},
+				});
+
+				expect(mockAdminAuth.verifyIdToken).toHaveBeenCalledOnce();
+				expect(mockAdminAuth.verifyIdToken).not.toHaveBeenCalledWith(
+					expect.anything(),
+					true,
+				);
+				expect(res.error).toBeNull();
+			},
+		);
+	});
+
 	it.each([
 		["/firebase-auth/sign-in-with-google", false],
 		["/firebase-auth/sign-in-with-email", false],

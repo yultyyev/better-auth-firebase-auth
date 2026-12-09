@@ -1187,4 +1187,22 @@ describe("token verification", () => {
 		expect(app.logs.join("\n")).toContain("auth/id-token-revoked");
 		expect(await app.firebaseAccounts(google.uid)).toEqual([]);
 	});
+
+	it("refuses a disabled user's token with a fixed 401", async () => {
+		// As with revocation, firebase-admin checks for a disabled user against
+		// the emulator even without checkRevoked.
+		const app = await startAuth();
+		const google = await signInWithGoogle(uniqueEmail("disabled-user"));
+		await adminAuth.updateUser(google.uid, { disabled: true });
+
+		await app.expectRefused(
+			await app.post("/firebase-auth/sign-in-with-google", {
+				idToken: google.idToken,
+			}),
+			401,
+			"Firebase token verification failed",
+		);
+		expect(app.logs.join("\n")).toContain("auth/user-disabled");
+		expect(await app.firebaseAccounts(google.uid)).toEqual([]);
+	});
 });
