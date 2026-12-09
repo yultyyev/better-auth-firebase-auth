@@ -520,6 +520,7 @@ Things to know:
 | `firebaseAdminAuth` | `Auth` | `getAuth()` | Firebase Admin Auth instance. |
 | `firebaseConfig` | `FirebaseOptions` | — | Required for server-side mode, password reset, and `overrideEmailPasswordFlow`. |
 | `sessionExpiresInDays` | `number` | `7` | Better Auth session lifetime. |
+| `checkRevoked` | `boolean` | `true` | Check client-supplied ID tokens for revocation and disabled users. Requires user-read access and a matching tenant scope. See [Revoked tokens](#revoked-tokens-and-disabled-users). |
 | `passwordResetUrl` | `string` | — | Custom URL Firebase appends the reset code to. |
 | `getPhoneUserFallbackEmail` | `({ uid, phoneNumber }) => string` | `${uid}@firebase.local` | Generate a stable synthetic email for phone-only users. |
 | `migrationChecks` | `boolean` | `true` | Warn at startup while Firebase account rows still lack the `issuer` that Better Auth 1.7.0 – 1.7.2 require (two `count` reads per process; skipped on 1.5 – 1.6 and 1.7.3+). |
@@ -535,6 +536,14 @@ A phone sign-in without an email uses the address from `getPhoneUserFallbackEmai
 A Firebase account row left behind when its user was deleted without cascading (for example on Firestore) moves to the user that UID signs in as next, or to one the checks above allow, and never to a user those checks refuse, since that would hand the UID someone else's account. Earlier versions of this plugin on Better Auth 1.5 – 1.6 added a second row for the UID instead. Delete one of the two before upgrading to Better Auth 1.7.3 or later, which refuses a UID with two rows.
 
 This plugin's account rows are keyed by the providerId `firebase`, or on Better Auth 1.7.0 – 1.7.2 by the issuer `local:oauth:firebase`. Providers from `@better-auth/sso` and `@better-auth/scim` share that account table, so one that claims either key could sign its logins in to Firebase users' accounts. The plugin refuses to register or update an SSO provider, or create a SCIM token, whose providerId, OIDC issuer or SAML IdP entity ID matches either key the way database collations compare them, ignoring case, accents, ignorable characters and the whitespace the SSO plugin trims or turns into spaces. If you created such a provider or token before, delete it.
+
+### Revoked tokens and disabled users
+
+Firebase Admin's `verifyIdToken` accepts an ID token until it expires, up to an hour, unless you ask it to check for revocation or a disabled user. The plugin enables these checks for ID tokens sent to `/firebase-auth/sign-in-with-google`, `/firebase-auth/sign-in-with-phone`, and `/firebase-auth/sign-in-with-email` in client-side token mode. For a valid token in scope, the check adds one Firebase Auth backend call and requires Admin credentials that can read users (`firebaseauth.users.get`, which the Firebase Authentication Viewer role grants). A refused token or a failed lookup returns `401` with `Firebase token verification failed`, and the server logs the reason.
+
+For Identity Platform tenants, pass a Firebase Admin instance scoped to the token's tenant. A tenant mismatch returns the same `401`. The plugin checks for a mismatch before Firebase looks up the user and logs how to fix the configuration. The public `firebaseAdminAuth` option is typed as `Auth`, so TypeScript callers passing `TenantAwareAuth` need a type assertion.
+
+Set `checkRevoked: false` to skip the plugin's revocation and tenant-scope checks. Tokens minted by the server in server-side token mode or through `overrideEmailPasswordFlow` already skip these checks. The check guards sign-in only: Better Auth sessions created before the revocation stay valid, and an active session keeps renewing itself (Better Auth's `session.updateAge`), so it may never expire on its own. To cut off existing access, revoke the sessions through Better Auth, for example with the admin plugin's `revokeUserSessions`.
 
 ---
 
