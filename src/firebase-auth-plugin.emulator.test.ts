@@ -11,7 +11,7 @@ import { inspect } from "node:util";
 import { twoFactor } from "better-auth/plugins";
 import { getTestInstance } from "better-auth/test";
 import { initializeApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
+import { type Auth, getAuth } from "firebase-admin/auth";
 import { describe, expect, it, vi } from "vitest";
 import {
 	oobCodeFor,
@@ -1204,5 +1204,53 @@ describe("token verification", () => {
 		);
 		expect(app.logs.join("\n")).toContain("auth/user-disabled");
 		expect(await app.firebaseAccounts(google.uid)).toEqual([]);
+	});
+
+	it("checks a tenant's token only with an Admin instance scoped to that tenant", async () => {
+		const tenant = await adminAuth.tenantManager().createTenant({
+			displayName: "plugin-test",
+			emailSignInConfig: { enabled: true, passwordRequired: true },
+		});
+		const res = await fetch(
+			`http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=${firebaseConfig.apiKey}`,
+			{
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({
+					email: uniqueEmail("tenant-user"),
+					password: "tenant-user-password",
+					returnSecureToken: true,
+					tenantId: tenant.tenantId,
+				}),
+			},
+		);
+		expect(res.status).toBe(200);
+		const { idToken, localId } = (await res.json()) as {
+			idToken: string;
+			localId: string;
+		};
+
+		// A project-level instance would look the tenant's user up among the
+		// project's users, so the plugin refuses before Firebase does.
+		const projectLevel = await startAuth();
+		await projectLevel.expectRefused(
+			await projectLevel.post("/firebase-auth/sign-in-with-email", { idToken }),
+			401,
+			"Firebase token verification failed",
+		);
+		expect(projectLevel.logs.join("\n")).toContain(
+			"Pass a Firebase Admin instance scoped to the token's tenant",
+		);
+		expect(await projectLevel.firebaseAccounts(localId)).toEqual([]);
+
+		const tenantScoped = await startAuth({
+			firebaseAdminAuth: adminAuth
+				.tenantManager()
+				.authForTenant(tenant.tenantId) as unknown as Auth,
+		});
+		await tenantScoped.expectSignedIn(
+			await tenantScoped.post("/firebase-auth/sign-in-with-email", { idToken }),
+			localId,
+		);
 	});
 });
