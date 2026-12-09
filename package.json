@@ -2,7 +2,7 @@
   "name": "better-auth-firebase-auth",
   "version": "0.0.0-development",
   "private": false,
-  "description": "Better Auth plugin for Firebase Authentication: phone auth with OTP codes (no Twilio), Google Sign-In and email/password, with Better Auth sessions and organizations",
+  "description": "Better Auth plugin for Firebase Authentication: phone auth with OTP codes over SMS (no Twilio), Google Sign-In and email/password, with Better Auth sessions and organizations",
   "author": "Slava Yultyyev <yultyyev@gmail.com>",
   "license": "MIT",
   "type": "module",
