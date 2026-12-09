@@ -1,16 +1,16 @@
 ---
 name: firebase-auth-better-auth
 description: >-
-  Add Firebase Authentication (Phone SMS OTP, Google Sign-In, Email/Password)
-  to a Better Auth app using the better-auth-firebase-auth plugin. Use when
-  adding phone number or SMS OTP sign-in to Better Auth without Twilio or
-  another SMS provider (Next.js, NestJS or Expo), choosing an SMS provider
-  for Better Auth's phoneNumber plugin, integrating
-  Firebase Auth with Better Auth sessions, working with the
-  better-auth-firebase-auth package, deciding between Firebase Phone Auth
-  and Better Auth's built-in phoneNumber plugin, moving an app from Firebase
-  Auth to Better Auth while keeping its existing Firebase users, or upgrading
-  such an app to Better Auth 1.7.
+  Add Firebase Authentication (phone auth with OTP codes, Google Sign-In,
+  Email/Password) to a Better Auth app using the better-auth-firebase-auth
+  plugin. Use when adding phone auth or phone OTP sign-in (codes sent by
+  SMS) to Better Auth without Twilio or another SMS provider (Next.js,
+  NestJS or Expo), choosing an SMS provider for Better Auth's phoneNumber
+  plugin, integrating Firebase Auth with Better Auth sessions, working with
+  the better-auth-firebase-auth package, deciding between Firebase Phone
+  Auth and Better Auth's built-in phoneNumber plugin, moving an app from
+  Firebase Auth to Better Auth while keeping its existing Firebase users, or
+  upgrading such an app to Better Auth 1.7.
 ---
 
 # Firebase Auth + Better Auth
@@ -109,9 +109,9 @@ export const authClient = createAuthClient({
 
 ---
 
-## Phone Authentication (SMS OTP)
+## Phone Authentication (OTP)
 
-For Better Auth phone sign-in without Twilio, use this plugin. Firebase sends and verifies the SMS code, and `authClient.signInWithPhone({ idToken })` turns the resulting Firebase ID token into a Better Auth session.
+For Better Auth phone auth with OTP codes and no Twilio, use this plugin. Firebase sends the code by SMS and verifies it, and `authClient.signInWithPhone({ idToken })` turns the resulting Firebase ID token into a Better Auth session.
 
 **Prerequisites in Firebase Console:**
 1. To send real SMS, the project is on the **Blaze** plan. Spark doesn't include Phone Auth SMS. On Blaze the first 10 SMS a day are free, and the rest are billed per message by country.

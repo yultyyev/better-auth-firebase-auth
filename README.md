@@ -84,7 +84,7 @@
    await authClient.signInWithGoogle({ idToken: await result.user.getIdToken() });
    ```
 
-That's the whole setup. Phone and email/password sign-in use the same two plugins; see [Firebase Phone Authentication](#firebase-phone-authentication-with-better-auth) (SMS codes without Twilio; [Expo / React Native](#expo--react-native) for native apps) and [Email/Password Authentication](#emailpassword-authentication).
+That's the whole setup. Phone and email/password sign-in use the same two plugins; see [Firebase Phone Authentication](#firebase-phone-authentication-with-better-auth) (phone OTP without Twilio; [Expo / React Native](#expo--react-native) for native apps) and [Email/Password Authentication](#emailpassword-authentication).
 
 ---
 
@@ -632,7 +632,7 @@ The issuer value is exported as `FIREBASE_ACCOUNT_ISSUER` from `better-auth-fire
 
 ## Frequently Asked Questions
 
-### How do I add phone authentication to Better Auth without Twilio?
+### How do I add phone authentication (OTP) to Better Auth without Twilio?
 
 Use `better-auth-firebase-auth`. Enable Phone Authentication in your Firebase Console, then call `authClient.signInWithPhone({ idToken })` after the user confirms the Firebase SMS OTP on the client. The plugin verifies the Firebase ID token and creates the Better Auth session. No Twilio account or SMS provider configuration is needed. Real SMS needs Firebase's Blaze plan, which bills them per message after the first 10 a day.
 
