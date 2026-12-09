@@ -541,7 +541,7 @@ Firebase Admin's `verifyIdToken` accepts an ID token until it expires, up to an 
 
 For Identity Platform tenants, pass a Firebase Admin instance scoped to the token's tenant. A tenant mismatch returns the same `401`. The plugin checks for a mismatch before Firebase looks up the user and logs how to fix the configuration. The public `firebaseAdminAuth` option is typed as `Auth`, so TypeScript callers passing `TenantAwareAuth` need a type assertion.
 
-Set `checkRevoked: false` to skip the plugin's revocation and tenant-scope checks. Tokens minted by the server in server-side token mode or through `overrideEmailPasswordFlow` already skip these checks. Better Auth sessions created before revocation stay valid until they expire. To end them sooner, revoke them through Better Auth, for example with the admin plugin's `revokeUserSessions`.
+Set `checkRevoked: false` to skip the plugin's revocation and tenant-scope checks. Tokens minted by the server in server-side token mode or through `overrideEmailPasswordFlow` already skip these checks. The check guards sign-in only: Better Auth sessions created before the revocation stay valid, and an active session keeps renewing itself (Better Auth's `session.updateAge`), so it may never expire on its own. To cut off existing access, revoke the sessions through Better Auth, for example with the admin plugin's `revokeUserSessions`.
 
 ---
 
