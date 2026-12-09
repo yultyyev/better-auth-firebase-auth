@@ -1,4 +1,4 @@
-# better-auth-firebase-auth
+# Firebase Auth: phone (OTP/SMS), Google and email sign-in for Better Auth
 
 [![skills.sh](https://skills.sh/b/yultyyev/better-auth-firebase-auth)](https://skills.sh/yultyyev/better-auth-firebase-auth)
 [![npm version](https://img.shields.io/npm/v/better-auth-firebase-auth.svg)](https://www.npmjs.com/package/better-auth-firebase-auth)
