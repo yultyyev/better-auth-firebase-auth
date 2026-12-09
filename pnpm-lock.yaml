@@ -64,10 +64,10 @@ importers:
         version: 24.19.4
       better-auth:
         specifier: ^1.7.28
-        version: 1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
+        version: 1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
       firebase:
         specifier: ^13.4.0
-        version: 13.4.0(@types/react@19.3.3)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 13.4.0(@types/react@19.3.3)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       firebase-admin:
         specifier: ^14.5.1
         version: 14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7)
@@ -91,22 +91,22 @@ importers:
     dependencies:
       '@better-auth/expo':
         specifier: ^1.7.29
-        version: 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.28.20)(nanostores@1.5.5))(better-auth@1.7.29(@opentelemetry/api@1.9.1)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(better-call@1.4.6(zod@4.6.7))(expo-constants@58.0.16(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(typescript@6.0.3))(expo-linking@58.0.17(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(expo-network@58.0.6(expo@58.1.0)(react@19.3.0))(expo-secure-store@58.0.3(expo@58.1.0))
+        version: 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.28.20)(nanostores@1.5.5))(better-auth@1.7.29(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(better-call@1.4.6(zod@4.6.7))(expo-constants@58.0.16(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(typescript@6.0.3))(expo-linking@58.0.17(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(expo-network@58.0.6(expo@58.1.0)(react@19.3.0))(expo-secure-store@58.0.3(expo@58.1.0))
       '@react-native-firebase/app':
         specifier: ^27.2.0
-        version: 27.2.0(@types/react@19.3.3)(expo@58.1.0)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
+        version: 27.2.0(@types/react@19.3.3)(expo@58.1.0)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       '@react-native-firebase/auth':
         specifier: ^27.2.0
-        version: 27.2.0(@react-native-firebase/app@27.2.0(@types/react@19.3.3)(expo@58.1.0)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(expo@58.1.0)
+        version: 27.2.0(@react-native-firebase/app@27.2.0(@types/react@19.3.3)(expo@58.1.0)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(expo@58.1.0)
       better-auth:
         specifier: ^1.7.29
-        version: 1.7.29(@opentelemetry/api@1.9.1)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
+        version: 1.7.29(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
       better-auth-firebase-auth:
         specifier: file:../..
-        version: file:(better-auth@1.7.29(@opentelemetry/api@1.9.1)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.22)(@firebase/app@0.16.6))(firebase@13.4.0(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0))(typescript@6.0.3)
+        version: file:(better-auth@1.7.29(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.22)(@firebase/app@0.16.6))(firebase@13.4.0(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0))(typescript@6.0.3)
       better-auth-firestore:
         specifier: ^1.3.4
-        version: 1.3.4(better-auth@1.7.29(@opentelemetry/api@1.9.1)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.22)(@firebase/app@0.16.6))(typescript@6.0.3)
+        version: 1.3.4(better-auth@1.7.29(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.22)(@firebase/app@0.16.6))(typescript@6.0.3)
       expo:
         specifier: ~58.1.0
         version: 58.1.0(@babel/core@7.29.13)(@expo/dom-webview@58.0.2)(react-dom@19.3.1(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
@@ -161,19 +161,19 @@ importers:
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(rxjs@7.8.2)
       '@thallesp/nestjs-better-auth':
         specifier: ^2.8.0
-        version: 2.8.0(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(express@5.3.0)(qs@6.17.1)(typescript@6.0.3)
+        version: 2.8.0(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(express@5.3.0)(qs@6.17.1)(typescript@6.0.3)
       better-auth:
         specifier: ^1.7.28
-        version: 1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
+        version: 1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
       better-auth-firebase-auth:
         specifier: file:../..
-        version: file:(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7))(firebase@13.4.0(@types/react@19.3.3)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(typescript@6.0.3)
+        version: file:(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7))(firebase@13.4.0(@types/react@19.3.3)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(typescript@6.0.3)
       better-auth-firestore:
         specifier: ^1.3.4
-        version: 1.3.4(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7))(typescript@6.0.3)
+        version: 1.3.4(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7))(typescript@6.0.3)
       firebase:
         specifier: ^13.4.0
-        version: 13.4.0(@types/react@19.3.3)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 13.4.0(@types/react@19.3.3)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       firebase-admin:
         specifier: ^14.5.1
         version: 14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7)
@@ -195,19 +195,19 @@ importers:
     dependencies:
       better-auth:
         specifier: ^1.7.28
-        version: 1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
+        version: 1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
       better-auth-firebase-auth:
         specifier: file:../..
-        version: file:(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7))(firebase@13.4.0(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(typescript@6.0.3)
+        version: file:(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7))(firebase@13.4.0(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(typescript@6.0.3)
       firebase:
         specifier: ^13.4.0
-        version: 13.4.0(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 13.4.0(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       firebase-admin:
         specifier: ^14.5.1
         version: 14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7)
       next:
         specifier: ^16.4.0
-        version: 16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -1848,60 +1848,127 @@ packages:
       '@nestjs/core': ^12.0.0
       rxjs: ^7.1.0
 
-  '@next/env@16.4.6':
-    resolution: {integrity: sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA==}
+  '@next/env@16.5.0':
+    resolution: {integrity: sha512-OjJ76ZNpTqioAHu8DI2MEx5J0hmHwaRHq/rN7KHb0HkjNiryFwvcQ+6hg3WrrFaIBrA7CyyeYm0Sbsy2FQw5uA==}
 
   '@next/eslint-plugin-next@16.4.6':
     resolution: {integrity: sha512-HdqERVOafOD8JaUSAkwf9aSu/1rsHlkN8C5GcXYBH3C/z1MxBhZFxB5rz/xqMMRiIj7r9tIv8OCLQ9JWUxCvWA==}
 
-  '@next/swc-darwin-arm64@16.4.6':
-    resolution: {integrity: sha512-kJ4VVZkley17xKaJx72QN2IBqjrj7zenCQZaUF0l9ShS/1Mt2kW4+Z5KGG6vgr3L/J562xTOizVyM1iA/u5nlg==}
+  '@next/safe-image-optimization-darwin-arm64@0.0.5':
+    resolution: {integrity: sha512-eLmNqQUXb15/Rxdax/VJAgumutFqlSs5pcWYFYv/34UXaI9uTaguhBcPCkSlJWzrpmtLhDWR/iF86efmmcglJA==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@next/safe-image-optimization-darwin-x64@0.0.5':
+    resolution: {integrity: sha512-SpqHyvCK+jtk3M+59OVW03TMhBzTiCIUBsXyRljwywbY55TaihFHeh0LbIxEx4jICQ/bSP/WtaD4CzBjYqU8Jg==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@next/safe-image-optimization-freebsd-wasm@0.0.5':
+    resolution: {integrity: sha512-S/xpJgpT896h4810OAeeuktMUvpYZkufyZNmtJt1IqJ//0a/nRrDjS8gN2UZZqkdiZ26mGYQCxBj8TpObcDzHg==}
+    os: [freebsd]
+
+  '@next/safe-image-optimization-linux-arm64-gnu@0.0.5':
+    resolution: {integrity: sha512-pZYheG6IhQq12VBIdLtUAtbq1yPNzNQEYfqZJXqtQ1+P19rejv44Wxrtfe3JaAciOo+UTXeM+rS9FICrwWJ7/w==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@next/safe-image-optimization-linux-arm64-musl@0.0.5':
+    resolution: {integrity: sha512-g2lSdTmpnU2ULugbJtNhzhV669YSpPY6byzu7YV/7qV03jbqagfH8P4YimUAsh19WXNqggSYbdR1UlQ//z1n1Q==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@next/safe-image-optimization-linux-riscv64-gnu@0.0.5':
+    resolution: {integrity: sha512-N1R6Dznkh17P0YMNCBQ51L92wEsiDP9aN8XyscAl0oCV7wUopTKLK48FY7WQRNh24jwmOOUDW7IN+QL5ULN8TA==}
+    cpu: [riscv64]
+    os: [linux]
+    libc: [glibc]
+
+  '@next/safe-image-optimization-linux-x64-gnu@0.0.5':
+    resolution: {integrity: sha512-rxBGESBTQdfisRmo+FgeQCVlPW5MQNLG3A6SSRsXNvQKO7K94jeVcauKNC/q1XVLbLxESBIyCEl8Gn766IqZiw==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@next/safe-image-optimization-linux-x64-musl@0.0.5':
+    resolution: {integrity: sha512-KEi4amkdIZWcjhs8p1oadtcyYMJFczwgmv3yuwoCFevOf1X2Xz0nkM1zu6HFnwOUQMqnzpMaDccxBkGovbPqtg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@next/safe-image-optimization-webcontainers-wasm@0.0.5':
+    resolution: {integrity: sha512-IhmSJ+5fTIVQW8bWqtviIQo43RZuiVmoJaCOB86Bi2tRrov1GdrFOvA9dboUJXy4sgCy38wxt2Ea0aLWLhG1+w==}
+    cpu: [wasm32]
+
+  '@next/safe-image-optimization-win32-arm64-msvc@0.0.5':
+    resolution: {integrity: sha512-P1NN2LzIXhZ79/F5VP+BURACSoqF7UnGT9Xm8fGFg4SHFRjxA3kT0czdEPkSkYOnNtpcUc5G4gkONBV9nTT4kQ==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@next/safe-image-optimization-win32-x64-msvc@0.0.5':
+    resolution: {integrity: sha512-TgGf3u/dnGZnnHd+BPBnZC80Uj7qt5ZGVF8sH2yc5+qTPZZERnqAhLW2/r6KTCdf/E0dIJWmka7KYOtyF5zqjw==}
+    cpu: [x64]
+    os: [win32]
+
+  '@next/safe-image-optimization@0.0.5':
+    resolution: {integrity: sha512-KlYlGEYo8Jc80n00QN9d2UALO5V92sk8/b7iR1/AFgVEtmU+gXK5OWCSBIt+a3+jUPe4clOXEi8LaQuXVKEbLw==}
+    engines: {node: '>= 20.9.0'}
+    peerDependencies:
+      '@next/safe-image-optimization-wasm32': 0.0.5
+    peerDependenciesMeta:
+      '@next/safe-image-optimization-wasm32':
+        optional: true
+
+  '@next/swc-darwin-arm64@16.5.0':
+    resolution: {integrity: sha512-Bi33Vc53rj+ufWkp6cNQJZF0ipyBgSytN1+Be7DMO0z1XQndl51W8t2gVbxAMQCebpaVLbDvUKDSRIkJ+mT96Q==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [darwin]
 
-  '@next/swc-darwin-x64@16.4.6':
-    resolution: {integrity: sha512-eIPGZIqC+8JKaeZmvnCANJQF4xWkkHqSnAAajtFxgwDMAOnCgxNvP52SeWZ41PyVwoe+Le/NQuZSaQ8j7YshSA==}
+  '@next/swc-darwin-x64@16.5.0':
+    resolution: {integrity: sha512-FRX4oVXdMblWYQNhJF3/tSd4yDtDIcJs4Kogt50kFoSbz/DnU9QGOAw4Imtv25SPs9o33rP7xcFwRG2o9LlnzQ==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [darwin]
 
-  '@next/swc-linux-arm64-gnu@16.4.6':
-    resolution: {integrity: sha512-9nI6O8vvczH2D9ZNdMGqb/3NuT15T9ksOZnAmx9/gjF2cOi74+xxyf1Hk96uIMfm14c9y6wHeBq6SH8g6udvcA==}
+  '@next/swc-linux-arm64-gnu@16.5.0':
+    resolution: {integrity: sha512-brm9ei8qi+z3LyWsdZOSjOLxdhq0ohUYL1aDG7ERwawJECCPeejMzVGEVrG6L40A5JHpkARq4gl/PBUzaRizmw==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@next/swc-linux-arm64-musl@16.4.6':
-    resolution: {integrity: sha512-7/qPhTxDp2ScluOJOhLuhWmlA17o1yZ0SIgpISBCpBxXgtnK4+KGywBpFkfLPiU1rnSM1faFGzYkH6i7JdTrqA==}
+  '@next/swc-linux-arm64-musl@16.5.0':
+    resolution: {integrity: sha512-FflgsUED69t0wt5+Iu0nnQXEvRYum9A8KvJgZCelvILYMke4W/XkZ/uVBcGvLw29kan/n0jCEhCQ7qsUBovXLg==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@next/swc-linux-x64-gnu@16.4.6':
-    resolution: {integrity: sha512-oOpbNa8XOW1qCGd9VvzC4fbkkRxEls7/WI6tz+YHC0xRA7KpV1U7DrAnCPjzVyOk/karzWEepCOcTIDmwK8FwQ==}
+  '@next/swc-linux-x64-gnu@16.5.0':
+    resolution: {integrity: sha512-v7d+ytOVCwFs4cFUwkpl0naczJw1WeML23JUUPf5Db7Q0bqGAAh5bmdQJTDyYmCUMkH3x8YY9wVkJCQR35Wmww==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@next/swc-linux-x64-musl@16.4.6':
-    resolution: {integrity: sha512-aM8CZ+OR2EwXaAYw7KGkW2GDmNDsLBIRe1MMRZCJPTdw/xhTD0IMUVO4sf3KqrzuRouGzwwLZn34+gFeVXiUQA==}
+  '@next/swc-linux-x64-musl@16.5.0':
+    resolution: {integrity: sha512-WPirUqmwM9WcBn7J1hVNrr4/Gfm0XOw1Lgbir2xGYOPEJXSOgIGMdDCIfoQr90VL65SwIZcx3ms+IqJO4xf5Gg==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@next/swc-win32-arm64-msvc@16.4.6':
-    resolution: {integrity: sha512-U0p7/tEtqvHX2crhd841CDwKtp5CFkKXVjOhmfccR3Pvp64sj8KBwRqsvltqLOwVBbj0NtkxwXSDpEHYGbxeXQ==}
+  '@next/swc-win32-arm64-msvc@16.5.0':
+    resolution: {integrity: sha512-xVIZ30JBomw8NbR4EYAAUNtgA62AAvrYA1R4f280tcC/tXspirpg2v/Gj8Q9NPnC5vARwJsC2uGjqTNds2Q8cw==}
     engines: {node: '>= 10'}
     cpu: [arm64]
     os: [win32]
 
-  '@next/swc-win32-x64-msvc@16.4.6':
-    resolution: {integrity: sha512-3ZG15/5WIdlTQsIEvc9sPTTSL5XFrlLklIKmfF4fwsDnoAhu6NcBDXsk3mbGxNyo6aVLEGex+fHCv2MahY7a9g==}
+  '@next/swc-win32-x64-msvc@16.5.0':
+    resolution: {integrity: sha512-oYw8PhjiF/vs0EMowkzmCvkZ906dNI3rnTLt2NipsDVJLBtytyvexUQMHc0koRaSNcteSlMuaiRXhU8y6TZvBw==}
     engines: {node: '>= 10'}
     cpu: [x64]
     os: [win32]
@@ -2635,8 +2702,8 @@ packages:
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
-  '@swc/helpers@0.5.23':
-    resolution: {integrity: sha512-5lSsMOTXURePglDfvuAQUqkGek9Hg2kksOYay2m0+XR++b2NWYL/4sWyuvVBIs8oKnJaxkdi9whaL/sqN13afw==}
+  '@swc/helpers@0.5.24':
+    resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
 
   '@thallesp/nestjs-better-auth@2.8.0':
     resolution: {integrity: sha512-B5K8Nlr0BH/tFJAPJAPefC09gKSSFofgmSTQx6XFeWDgPcG6awTh9iRFlv9it0skYgcCD2fXr53ChgXjLse0pw==}
@@ -5368,8 +5435,8 @@ packages:
   nerf-dart@1.0.0:
     resolution: {integrity: sha512-EZSPZB70jiVsivaBLYDCyntd5eH8NTSMOn3rB+HxwdmKThGELLdYv8qVIMWvZEFy9w8ZZpW9h9OB32l1rGtj7g==}
 
-  next@16.4.6:
-    resolution: {integrity: sha512-QZJiYhaZLJMo2KpkQGQIwvmd79WVsAWeYIU554a8d7zArS3si/IRy3lBNV/rtYhE70oLwdLYhPAXLPx8HwcwtA==}
+  next@16.5.0:
+    resolution: {integrity: sha512-L3GsRCRxyxzQS7TSkr/rHY65hUg7v/GdHEhyHuXJ0SSFkCTbL492gk2OUUVZc6+2hIUIdn6WTaFuTH+LogRFNw==}
     engines: {node: '>=20.9.0'}
     hasBin: true
     peerDependencies:
@@ -7528,11 +7595,11 @@ snapshots:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.28.20)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.1
 
-  '@better-auth/expo@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.28.20)(nanostores@1.5.5))(better-auth@1.7.29(@opentelemetry/api@1.9.1)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(better-call@1.4.6(zod@4.6.7))(expo-constants@58.0.16(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(typescript@6.0.3))(expo-linking@58.0.17(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(expo-network@58.0.6(expo@58.1.0)(react@19.3.0))(expo-secure-store@58.0.3(expo@58.1.0))':
+  '@better-auth/expo@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.28.20)(nanostores@1.5.5))(better-auth@1.7.29(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(better-call@1.4.6(zod@4.6.7))(expo-constants@58.0.16(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(typescript@6.0.3))(expo-linking@58.0.17(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3))(expo-network@58.0.6(expo@58.1.0)(react@19.3.0))(expo-secure-store@58.0.3(expo@58.1.0))':
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.28.20)(nanostores@1.5.5)
       '@better-fetch/fetch': 1.3.3
-      better-auth: 1.7.29(@opentelemetry/api@1.9.1)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
+      better-auth: 1.7.29(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
       better-call: 1.4.6(zod@4.6.7)
       zod: 4.6.7
     optionalDependencies:
@@ -8350,7 +8417,7 @@ snapshots:
       '@firebase/util': 1.15.3
       tslib: 2.9.1
 
-  '@firebase/crashlytics@0.1.1(@firebase/app-types@0.9.6)(@firebase/app@0.16.6)(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0)':
+  '@firebase/crashlytics@0.1.1(@firebase/app-types@0.9.6)(@firebase/app@0.16.6)(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@firebase/app': 0.16.6
       '@firebase/app-types': 0.9.6
@@ -8377,12 +8444,12 @@ snapshots:
       tslib: 2.9.1
     optionalDependencies:
       '@types/react': 19.3.3
-      next: 16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0)
+      next: 16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0)
       react: 19.3.0
     transitivePeerDependencies:
       - supports-color
 
-  '@firebase/crashlytics@0.2.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@firebase/crashlytics@0.2.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@firebase/app': 0.16.7
       '@firebase/app-types': 0.9.6
@@ -8407,12 +8474,12 @@ snapshots:
       tslib: 2.9.1
     optionalDependencies:
       '@types/react': 19.3.3
-      next: 16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
     transitivePeerDependencies:
       - supports-color
 
-  '@firebase/crashlytics@0.2.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0)':
+  '@firebase/crashlytics@0.2.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@firebase/app': 0.16.7
       '@firebase/app-types': 0.9.6
@@ -8437,13 +8504,13 @@ snapshots:
       tslib: 2.9.1
     optionalDependencies:
       '@types/react': 19.3.3
-      next: 16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0)
+      next: 16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0)
       react: 19.3.0
     transitivePeerDependencies:
       - supports-color
     optional: true
 
-  '@firebase/crashlytics@0.2.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)(@types/react@19.3.3)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@firebase/crashlytics@0.2.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)(@types/react@19.3.3)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@firebase/app': 0.16.7
       '@firebase/app-types': 0.9.6
@@ -8468,7 +8535,7 @@ snapshots:
       tslib: 2.9.1
     optionalDependencies:
       '@types/react': 19.3.3
-      next: 16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
     transitivePeerDependencies:
       - supports-color
@@ -9136,7 +9203,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@next/env@16.4.6': {}
+  '@next/env@16.5.0': {}
 
   '@next/eslint-plugin-next@16.4.6(eslint@10.16.0)':
     dependencies:
@@ -9145,28 +9212,75 @@ snapshots:
     transitivePeerDependencies:
       - eslint
 
-  '@next/swc-darwin-arm64@16.4.6':
+  '@next/safe-image-optimization-darwin-arm64@0.0.5':
     optional: true
 
-  '@next/swc-darwin-x64@16.4.6':
+  '@next/safe-image-optimization-darwin-x64@0.0.5':
     optional: true
 
-  '@next/swc-linux-arm64-gnu@16.4.6':
+  '@next/safe-image-optimization-freebsd-wasm@0.0.5':
     optional: true
 
-  '@next/swc-linux-arm64-musl@16.4.6':
+  '@next/safe-image-optimization-linux-arm64-gnu@0.0.5':
     optional: true
 
-  '@next/swc-linux-x64-gnu@16.4.6':
+  '@next/safe-image-optimization-linux-arm64-musl@0.0.5':
     optional: true
 
-  '@next/swc-linux-x64-musl@16.4.6':
+  '@next/safe-image-optimization-linux-riscv64-gnu@0.0.5':
     optional: true
 
-  '@next/swc-win32-arm64-msvc@16.4.6':
+  '@next/safe-image-optimization-linux-x64-gnu@0.0.5':
     optional: true
 
-  '@next/swc-win32-x64-msvc@16.4.6':
+  '@next/safe-image-optimization-linux-x64-musl@0.0.5':
+    optional: true
+
+  '@next/safe-image-optimization-webcontainers-wasm@0.0.5':
+    optional: true
+
+  '@next/safe-image-optimization-win32-arm64-msvc@0.0.5':
+    optional: true
+
+  '@next/safe-image-optimization-win32-x64-msvc@0.0.5':
+    optional: true
+
+  '@next/safe-image-optimization@0.0.5':
+    optionalDependencies:
+      '@next/safe-image-optimization-darwin-arm64': 0.0.5
+      '@next/safe-image-optimization-darwin-x64': 0.0.5
+      '@next/safe-image-optimization-freebsd-wasm': 0.0.5
+      '@next/safe-image-optimization-linux-arm64-gnu': 0.0.5
+      '@next/safe-image-optimization-linux-arm64-musl': 0.0.5
+      '@next/safe-image-optimization-linux-riscv64-gnu': 0.0.5
+      '@next/safe-image-optimization-linux-x64-gnu': 0.0.5
+      '@next/safe-image-optimization-linux-x64-musl': 0.0.5
+      '@next/safe-image-optimization-webcontainers-wasm': 0.0.5
+      '@next/safe-image-optimization-win32-arm64-msvc': 0.0.5
+      '@next/safe-image-optimization-win32-x64-msvc': 0.0.5
+
+  '@next/swc-darwin-arm64@16.5.0':
+    optional: true
+
+  '@next/swc-darwin-x64@16.5.0':
+    optional: true
+
+  '@next/swc-linux-arm64-gnu@16.5.0':
+    optional: true
+
+  '@next/swc-linux-arm64-musl@16.5.0':
+    optional: true
+
+  '@next/swc-linux-x64-gnu@16.5.0':
+    optional: true
+
+  '@next/swc-linux-x64-musl@16.5.0':
+    optional: true
+
+  '@next/swc-win32-arm64-msvc@16.5.0':
+    optional: true
+
+  '@next/swc-win32-x64-msvc@16.5.0':
     optional: true
 
   '@noble/ciphers@2.4.0': {}
@@ -9610,9 +9724,9 @@ snapshots:
 
   '@protobufjs/utf8@1.1.2': {}
 
-  '@react-native-firebase/app@27.2.0(@types/react@19.3.3)(expo@58.1.0)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)':
+  '@react-native-firebase/app@27.2.0(@types/react@19.3.3)(expo@58.1.0)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)':
     dependencies:
-      firebase: 13.3.0(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      firebase: 13.3.0(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0)
       react: 19.3.0
       react-native: 0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0)
     optionalDependencies:
@@ -9626,10 +9740,10 @@ snapshots:
       - react-router-dom
       - supports-color
 
-  '@react-native-firebase/auth@27.2.0(@react-native-firebase/app@27.2.0(@types/react@19.3.3)(expo@58.1.0)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(expo@58.1.0)':
+  '@react-native-firebase/auth@27.2.0(@react-native-firebase/app@27.2.0(@types/react@19.3.3)(expo@58.1.0)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(expo@58.1.0)':
     dependencies:
       '@expo/plist': 0.8.2
-      '@react-native-firebase/app': 27.2.0(@types/react@19.3.3)(expo@58.1.0)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
+      '@react-native-firebase/app': 27.2.0(@types/react@19.3.3)(expo@58.1.0)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
     optionalDependencies:
       expo: 58.1.0(@babel/core@7.29.13)(@expo/dom-webview@58.0.2)(react-dom@19.3.1(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.13)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
 
@@ -9967,15 +10081,13 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@swc/helpers@0.5.23':
-    dependencies:
-      tslib: 2.9.1
+  '@swc/helpers@0.5.24': {}
 
-  '@thallesp/nestjs-better-auth@2.8.0(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(express@5.3.0)(qs@6.17.1)(typescript@6.0.3)':
+  '@thallesp/nestjs-better-auth@2.8.0(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(express@5.3.0)(qs@6.17.1)(typescript@6.0.3)':
     dependencies:
       '@nestjs/common': 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core': 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      better-auth: 1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
+      better-auth: 1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
       typescript: 6.0.3
     optionalDependencies:
       express: 5.3.0
@@ -10555,45 +10667,45 @@ snapshots:
 
   before-after-hook@4.0.0: {}
 
-  better-auth-firebase-auth@file:(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7))(firebase@13.4.0(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(typescript@6.0.3):
+  better-auth-firebase-auth@file:(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7))(firebase@13.4.0(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(typescript@6.0.3):
     dependencies:
-      better-auth: 1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
+      better-auth: 1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
       typescript: 6.0.3
     optionalDependencies:
-      firebase: 13.4.0(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      firebase: 13.4.0(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       firebase-admin: 14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7)
 
-  better-auth-firebase-auth@file:(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7))(firebase@13.4.0(@types/react@19.3.3)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(typescript@6.0.3):
+  better-auth-firebase-auth@file:(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7))(firebase@13.4.0(@types/react@19.3.3)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(typescript@6.0.3):
     dependencies:
-      better-auth: 1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
+      better-auth: 1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
       typescript: 6.0.3
     optionalDependencies:
-      firebase: 13.4.0(@types/react@19.3.3)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      firebase: 13.4.0(@types/react@19.3.3)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       firebase-admin: 14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7)
 
-  better-auth-firebase-auth@file:(better-auth@1.7.29(@opentelemetry/api@1.9.1)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.22)(@firebase/app@0.16.6))(firebase@13.4.0(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0))(typescript@6.0.3):
+  better-auth-firebase-auth@file:(better-auth@1.7.29(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.22)(@firebase/app@0.16.6))(firebase@13.4.0(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0))(typescript@6.0.3):
     dependencies:
-      better-auth: 1.7.29(@opentelemetry/api@1.9.1)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
+      better-auth: 1.7.29(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
       typescript: 6.0.3
     optionalDependencies:
-      firebase: 13.4.0(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      firebase: 13.4.0(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0)
       firebase-admin: 14.5.1(@firebase/app-compat@0.5.22)(@firebase/app@0.16.6)
 
-  better-auth-firestore@1.3.4(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7))(typescript@6.0.3):
+  better-auth-firestore@1.3.4(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7))(typescript@6.0.3):
     dependencies:
-      better-auth: 1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
+      better-auth: 1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
       firebase-admin: 14.5.1(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7)
     optionalDependencies:
       typescript: 6.0.3
 
-  better-auth-firestore@1.3.4(better-auth@1.7.29(@opentelemetry/api@1.9.1)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.22)(@firebase/app@0.16.6))(typescript@6.0.3):
+  better-auth-firestore@1.3.4(better-auth@1.7.29(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))))(firebase-admin@14.5.1(@firebase/app-compat@0.5.22)(@firebase/app@0.16.6))(typescript@6.0.3):
     dependencies:
-      better-auth: 1.7.29(@opentelemetry/api@1.9.1)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
+      better-auth: 1.7.29(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4)))
       firebase-admin: 14.5.1(@firebase/app-compat@0.5.22)(@firebase/app@0.16.6)
     optionalDependencies:
       typescript: 6.0.3
 
-  better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))):
+  better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))):
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.28.20)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.28.20)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
@@ -10613,14 +10725,14 @@ snapshots:
       nanostores: 1.5.5
       zod: 4.6.7
     optionalDependencies:
-      next: 16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))):
+  better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))):
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.28.20)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.28.20)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
@@ -10640,14 +10752,14 @@ snapshots:
       nanostores: 1.5.5
       zod: 4.6.7
     optionalDependencies:
-      next: 16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  better-auth@1.7.29(@opentelemetry/api@1.9.1)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))):
+  better-auth@1.7.29(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))):
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.28.20)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.28.20)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
@@ -10667,7 +10779,7 @@ snapshots:
       nanostores: 1.5.5
       zod: 4.6.7
     optionalDependencies:
-      next: 16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0)
+      next: 16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0)
       react: 19.3.0
       react-dom: 19.3.1(react@19.3.0)
       vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(vite@7.3.8(@types/node@24.19.4)(lightningcss@1.33.0)(terser@5.51.4))
@@ -11906,7 +12018,7 @@ snapshots:
       - '@firebase/app-compat'
       - supports-color
 
-  firebase@13.3.0(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0):
+  firebase@13.3.0(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0):
     dependencies:
       '@firebase/ai': 3.1.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.6)
       '@firebase/analytics': 0.10.25(@firebase/app@0.16.6)
@@ -11918,7 +12030,7 @@ snapshots:
       '@firebase/app-types': 0.9.6
       '@firebase/auth': 1.13.10(@firebase/app@0.16.6)
       '@firebase/auth-compat': 0.6.15(@firebase/app-compat@0.5.22)(@firebase/app-types@0.9.6)(@firebase/app@0.16.6)
-      '@firebase/crashlytics': 0.1.1(@firebase/app-types@0.9.6)(@firebase/app@0.16.6)(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      '@firebase/crashlytics': 0.1.1(@firebase/app-types@0.9.6)(@firebase/app@0.16.6)(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0)
       '@firebase/data-connect': 0.7.4(@firebase/app@0.16.6)
       '@firebase/database': 1.1.6
       '@firebase/database-compat': 2.1.8(@firebase/app-compat@0.5.22)(@firebase/app@0.16.6)
@@ -11947,7 +12059,7 @@ snapshots:
       - react-router-dom
       - supports-color
 
-  firebase@13.4.0(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
+  firebase@13.4.0(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
     dependencies:
       '@firebase/ai': 3.1.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)
       '@firebase/analytics': 0.10.26(@firebase/app@0.16.7)
@@ -11959,7 +12071,7 @@ snapshots:
       '@firebase/app-types': 0.9.6
       '@firebase/auth': 1.13.11(@firebase/app@0.16.7)
       '@firebase/auth-compat': 0.6.16(@firebase/app-compat@0.5.23)(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)
-      '@firebase/crashlytics': 0.2.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@firebase/crashlytics': 0.2.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@firebase/data-connect': 0.7.4(@firebase/app@0.16.7)
       '@firebase/database': 1.1.6
       '@firebase/database-compat': 2.1.8(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7)
@@ -11988,7 +12100,7 @@ snapshots:
       - react-router-dom
       - supports-color
 
-  firebase@13.4.0(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0):
+  firebase@13.4.0(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0):
     dependencies:
       '@firebase/ai': 3.1.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)
       '@firebase/analytics': 0.10.26(@firebase/app@0.16.7)
@@ -12000,7 +12112,7 @@ snapshots:
       '@firebase/app-types': 0.9.6
       '@firebase/auth': 1.13.11(@firebase/app@0.16.7)
       '@firebase/auth-compat': 0.6.16(@firebase/app-compat@0.5.23)(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)
-      '@firebase/crashlytics': 0.2.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)(@types/react@19.3.3)(next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      '@firebase/crashlytics': 0.2.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)(@types/react@19.3.3)(next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0))(react@19.3.0)
       '@firebase/data-connect': 0.7.4(@firebase/app@0.16.7)
       '@firebase/database': 1.1.6
       '@firebase/database-compat': 2.1.8(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7)
@@ -12030,7 +12142,7 @@ snapshots:
       - supports-color
     optional: true
 
-  firebase@13.4.0(@types/react@19.3.3)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
+  firebase@13.4.0(@types/react@19.3.3)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
     dependencies:
       '@firebase/ai': 3.1.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)
       '@firebase/analytics': 0.10.26(@firebase/app@0.16.7)
@@ -12042,7 +12154,7 @@ snapshots:
       '@firebase/app-types': 0.9.6
       '@firebase/auth': 1.13.11(@firebase/app@0.16.7)
       '@firebase/auth-compat': 0.6.16(@firebase/app-compat@0.5.23)(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)
-      '@firebase/crashlytics': 0.2.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)(@types/react@19.3.3)(next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@firebase/crashlytics': 0.2.0(@firebase/app-types@0.9.6)(@firebase/app@0.16.7)(@types/react@19.3.3)(next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@firebase/data-connect': 0.7.4(@firebase/app@0.16.7)
       '@firebase/database': 1.1.6
       '@firebase/database-compat': 2.1.8(@firebase/app-compat@0.5.23)(@firebase/app@0.16.7)
@@ -13333,10 +13445,11 @@ snapshots:
 
   nerf-dart@1.0.0: {}
 
-  next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      '@next/env': 16.4.6
-      '@swc/helpers': 0.5.23
+      '@next/env': 16.5.0
+      '@next/safe-image-optimization': 0.0.5
+      '@swc/helpers': 0.5.24
       baseline-browser-mapping: 2.11.35
       caniuse-lite: 1.0.30001822
       postcss: 8.5.23
@@ -13344,26 +13457,28 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       styled-jsx: 5.1.6(@babel/core@7.29.13)(react@19.3.1)
     optionalDependencies:
-      '@next/swc-darwin-arm64': 16.4.6
-      '@next/swc-darwin-x64': 16.4.6
-      '@next/swc-linux-arm64-gnu': 16.4.6
-      '@next/swc-linux-arm64-musl': 16.4.6
-      '@next/swc-linux-x64-gnu': 16.4.6
-      '@next/swc-linux-x64-musl': 16.4.6
-      '@next/swc-win32-arm64-msvc': 16.4.6
-      '@next/swc-win32-x64-msvc': 16.4.6
+      '@next/swc-darwin-arm64': 16.5.0
+      '@next/swc-darwin-x64': 16.5.0
+      '@next/swc-linux-arm64-gnu': 16.5.0
+      '@next/swc-linux-arm64-musl': 16.5.0
+      '@next/swc-linux-x64-gnu': 16.5.0
+      '@next/swc-linux-x64-musl': 16.5.0
+      '@next/swc-win32-arm64-msvc': 16.5.0
+      '@next/swc-win32-x64-msvc': 16.5.0
       '@opentelemetry/api': 1.10.0
       babel-plugin-react-compiler: 1.0.0
       sharp: 0.35.5(@types/node@24.19.4)
     transitivePeerDependencies:
       - '@babel/core'
+      - '@next/safe-image-optimization-wasm32'
       - '@types/node'
       - babel-plugin-macros
 
-  next@16.4.6(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0):
+  next@16.5.0(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.0))(react@19.3.0):
     dependencies:
-      '@next/env': 16.4.6
-      '@swc/helpers': 0.5.23
+      '@next/env': 16.5.0
+      '@next/safe-image-optimization': 0.0.5
+      '@swc/helpers': 0.5.24
       baseline-browser-mapping: 2.11.35
       caniuse-lite: 1.0.30001822
       postcss: 8.5.23
@@ -13371,27 +13486,29 @@ snapshots:
       react-dom: 19.3.1(react@19.3.0)
       styled-jsx: 5.1.6(@babel/core@7.29.13)(react@19.3.0)
     optionalDependencies:
-      '@next/swc-darwin-arm64': 16.4.6
-      '@next/swc-darwin-x64': 16.4.6
-      '@next/swc-linux-arm64-gnu': 16.4.6
-      '@next/swc-linux-arm64-musl': 16.4.6
-      '@next/swc-linux-x64-gnu': 16.4.6
-      '@next/swc-linux-x64-musl': 16.4.6
-      '@next/swc-win32-arm64-msvc': 16.4.6
-      '@next/swc-win32-x64-msvc': 16.4.6
+      '@next/swc-darwin-arm64': 16.5.0
+      '@next/swc-darwin-x64': 16.5.0
+      '@next/swc-linux-arm64-gnu': 16.5.0
+      '@next/swc-linux-arm64-musl': 16.5.0
+      '@next/swc-linux-x64-gnu': 16.5.0
+      '@next/swc-linux-x64-musl': 16.5.0
+      '@next/swc-win32-arm64-msvc': 16.5.0
+      '@next/swc-win32-x64-msvc': 16.5.0
       '@opentelemetry/api': 1.9.1
       babel-plugin-react-compiler: 1.0.0
       sharp: 0.35.5(@types/node@24.19.4)
     transitivePeerDependencies:
       - '@babel/core'
+      - '@next/safe-image-optimization-wasm32'
       - '@types/node'
       - babel-plugin-macros
     optional: true
 
-  next@16.4.6(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@16.5.0(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      '@next/env': 16.4.6
-      '@swc/helpers': 0.5.23
+      '@next/env': 16.5.0
+      '@next/safe-image-optimization': 0.0.5
+      '@swc/helpers': 0.5.24
       baseline-browser-mapping: 2.11.35
       caniuse-lite: 1.0.30001822
       postcss: 8.5.23
@@ -13399,19 +13516,20 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       styled-jsx: 5.1.6(@babel/core@7.29.13)(react@19.3.1)
     optionalDependencies:
-      '@next/swc-darwin-arm64': 16.4.6
-      '@next/swc-darwin-x64': 16.4.6
-      '@next/swc-linux-arm64-gnu': 16.4.6
-      '@next/swc-linux-arm64-musl': 16.4.6
-      '@next/swc-linux-x64-gnu': 16.4.6
-      '@next/swc-linux-x64-musl': 16.4.6
-      '@next/swc-win32-arm64-msvc': 16.4.6
-      '@next/swc-win32-x64-msvc': 16.4.6
+      '@next/swc-darwin-arm64': 16.5.0
+      '@next/swc-darwin-x64': 16.5.0
+      '@next/swc-linux-arm64-gnu': 16.5.0
+      '@next/swc-linux-arm64-musl': 16.5.0
+      '@next/swc-linux-x64-gnu': 16.5.0
+      '@next/swc-linux-x64-musl': 16.5.0
+      '@next/swc-win32-arm64-msvc': 16.5.0
+      '@next/swc-win32-x64-msvc': 16.5.0
       '@opentelemetry/api': 1.10.0
       babel-plugin-react-compiler: 1.0.0
       sharp: 0.35.5(@types/node@24.19.4)
     transitivePeerDependencies:
       - '@babel/core'
+      - '@next/safe-image-optimization-wasm32'
       - '@types/node'
       - babel-plugin-macros
     optional: true
