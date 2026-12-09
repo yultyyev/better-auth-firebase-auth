@@ -1,14 +1,16 @@
 ---
 name: firebase-auth-better-auth
 description: >-
-  Add Firebase Authentication (Phone SMS OTP, Google Sign-In, Email/Password)
-  to a Better Auth app using the better-auth-firebase-auth plugin. Use when
-  adding phone authentication to Better Auth without Twilio, integrating
-  Firebase Auth with Better Auth sessions, working with the
-  better-auth-firebase-auth package, deciding between Firebase Phone Auth
-  and Better Auth's built-in phoneNumber plugin, moving an app from Firebase
-  Auth to Better Auth while keeping its existing Firebase users, or upgrading
-  such an app to Better Auth 1.7.
+  Add Firebase Authentication (phone auth with OTP codes, Google Sign-In,
+  Email/Password) to a Better Auth app using the better-auth-firebase-auth
+  plugin. Use when adding phone auth or phone OTP sign-in (codes sent by
+  SMS) to Better Auth without Twilio or another SMS provider (Next.js,
+  NestJS or Expo), choosing an SMS provider for Better Auth's phoneNumber
+  plugin, integrating Firebase Auth with Better Auth sessions, working with
+  the better-auth-firebase-auth package, deciding between Firebase Phone
+  Auth and Better Auth's built-in phoneNumber plugin, moving an app from
+  Firebase Auth to Better Auth while keeping its existing Firebase users, or
+  upgrading such an app to Better Auth 1.7.
 ---
 
 # Firebase Auth + Better Auth
@@ -25,10 +27,11 @@ description: >-
 - You want phone auth without setting up Twilio or any SMS provider
 - You are already using Firebase in your project
 - You want Google to manage SMS delivery, reCAPTCHA, and fraud prevention
+- Firebase's SMS pricing works for you: real SMS needs the Blaze plan (first 10 a day free, then per message by country)
 
 **Use Better Auth's built-in `phoneNumber` plugin** when:
 - You want no Firebase dependency
-- You need a specific SMS provider for compliance or cost reasons
+- You need a specific SMS provider for compliance or cost reasons. You write its `sendOTP` callback against that provider (Twilio, AWS SNS, Vonage, …)
 
 ---
 
@@ -106,11 +109,15 @@ export const authClient = createAuthClient({
 
 ---
 
-## Phone Authentication (SMS OTP)
+## Phone Authentication (OTP)
 
-Firebase sends the SMS and verifies the OTP. No Twilio needed.
+For Better Auth phone auth with OTP codes and no Twilio, use this plugin. Firebase sends the code by SMS and verifies it, and `authClient.signInWithPhone({ idToken })` turns the resulting Firebase ID token into a Better Auth session.
 
-**Prerequisite:** Enable Phone in Firebase Console → Authentication → Sign-in method.
+**Prerequisites in Firebase Console:**
+1. To send real SMS, the project is on the **Blaze** plan. Spark doesn't include Phone Auth SMS. On Blaze the first 10 SMS a day are free, and the rest are billed per message by country.
+2. **Authentication → Sign-in method:** Phone is enabled.
+3. **Authentication → Settings → SMS region policy:** the countries you send to are allowed. New projects allow no regions.
+4. For development, add up to 10 test numbers under **Phone numbers for testing**. They send no SMS.
 
 ```tsx
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "firebase/auth";
@@ -237,6 +244,7 @@ New apps: use Better Auth 1.7.3 or later and skip this section.
 
 - **Importing `firebaseAuthPlugin` in client code** — crashes on `firebase-admin`. Always use the `/server` path on the server and `/client` path in the browser.
 - **Forgetting to enable the provider in Firebase Console** — Phone, Google, and Email/Password must each be explicitly enabled under Authentication → Sign-in method.
+- **No SMS on a new Firebase project** — the SMS region policy allows no regions by default, and Spark-plan projects can't send Phone Auth SMS. Allow your countries under Authentication → Settings → SMS region policy, and move to Blaze (or use test numbers while developing).
 - **Missing reCAPTCHA container** — `signInWithPhoneNumber` requires a `RecaptchaVerifier` with a DOM element id. For invisible reCAPTCHA use `size: "invisible"`.
 - **Firebase Admin not initialized before `getAuth()`** — call `initializeApp()` once before passing `getAuth()` to the plugin.
 - **Using `overrideEmailPasswordFlow: true` without `firebaseConfig`** — throws at startup. This mode requires the Firebase client SDK config.

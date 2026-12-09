@@ -8,7 +8,7 @@
 
 **Add Firebase Authentication sign-in to a [Better Auth](https://www.better-auth.com) app.** `better-auth-firebase-auth` is a Better Auth plugin for phone (SMS) codes, Google Sign-In and email/password through Firebase. Firebase checks who the user is; Better Auth owns the session, users, organizations and plugins. Setup is one server plugin, one client plugin and one call per sign-in method. It is listed on Better Auth's [community plugins](https://www.better-auth.com/docs/plugins/community-plugins) page.
 
-- **No extra services:** Firebase sends the SMS codes (no Twilio) and the password reset emails (no SendGrid or Resend).
+- **No extra services:** Firebase sends the SMS codes (no Twilio; Firebase bills SMS on its Blaze plan) and the password reset emails (no SendGrid or Resend).
 - **Keep the data in Firestore too:** pair it with [`better-auth-firestore`](https://github.com/yultyyev/better-auth-firestore) so Better Auth needs no second database. This package signs users in; that one stores the data. See [Firestore Adapter](#firestore-adapter).
 - **Install:** `pnpm add better-auth-firebase-auth better-auth firebase firebase-admin`
 - **Docs:** [Quick start](#quick-start) • [Phone](#firebase-phone-authentication-with-better-auth) • [Google](#google-sign-in) • [Email/password](#emailpassword-authentication) • [NestJS](#nestjs) • [Expo](#expo--react-native) • [FAQ](#frequently-asked-questions)
@@ -84,7 +84,7 @@
    await authClient.signInWithGoogle({ idToken: await result.user.getIdToken() });
    ```
 
-That's the whole setup. Phone and email/password sign-in use the same two plugins; see [Firebase Phone Authentication](#firebase-phone-authentication-with-better-auth) and [Email/Password Authentication](#emailpassword-authentication).
+That's the whole setup. Phone and email/password sign-in use the same two plugins; see [Firebase Phone Authentication](#firebase-phone-authentication-with-better-auth) (phone OTP without Twilio; [Expo / React Native](#expo--react-native) for native apps) and [Email/Password Authentication](#emailpassword-authentication).
 
 ---
 
@@ -176,7 +176,7 @@ import { firebaseAuthPlugin, firebaseAuthClientPlugin } from "better-auth-fireba
 
 `better-auth-firebase-auth` makes Firebase Phone Auth a first-class Better Auth sign-in method. Firebase manages SMS delivery, reCAPTCHA verification, and fraud prevention globally. This plugin bridges the resulting verified Firebase ID token into a Better Auth session.
 
-**You do not need Twilio, AWS SNS, or any SMS provider.** Firebase handles it.
+**You do not need Twilio, AWS SNS, or any SMS provider.** Firebase sends and verifies the codes. Real SMS needs the Blaze plan, where the first 10 SMS a day are free and the rest are billed per message by country ([rates](https://cloud.google.com/identity-platform/pricing)).
 
 ### Phone auth flow
 
@@ -237,8 +237,10 @@ firebaseAuthPlugin({
 
 1. Go to [Firebase Console](https://console.firebase.google.com/) → your project → **Authentication** → **Sign-in method**
 2. Enable **Phone** and click **Save**
-3. Production: add your domain to **Authentication** → **Settings** → **Authorized domains**
-4. Development: add test numbers under **Phone** → **Phone numbers for testing** to skip real SMS
+3. To send real SMS, move the project to the **Blaze** plan. The Spark plan doesn't include Phone Auth SMS.
+4. Allow the countries you send to under **Authentication** → **Settings** → **SMS region policy**. New projects allow no regions.
+5. Production: add your domain to **Authentication** → **Settings** → **Authorized domains**
+6. Development: add up to 10 test numbers under **Phone** → **Phone numbers for testing**. They send no real SMS.
 
 ---
 
@@ -545,8 +547,8 @@ Both approaches add phone authentication to a Better Auth app. The right choice 
 | **SMS provider** | Firebase (Google infrastructure) | You supply one (Twilio, AWS SNS, etc.) |
 | **OTP management** | Firebase handles it | Better Auth handles it |
 | **reCAPTCHA / fraud** | Firebase built-in | Your responsibility |
-| **Cost** | Firebase Spark plan: free tier; Blaze: pay-per-SMS | Twilio: ~$0.0079/SMS + provider fees |
-| **Setup** | Enable Phone in Firebase Console | Configure SMS provider + webhook |
+| **SMS cost** | Blaze plan: first 10 SMS a day free, then per message by country ([rates](https://cloud.google.com/identity-platform/pricing)) | Your SMS provider's rates |
+| **Setup** | Enable Phone, allow your countries in the SMS region policy, Blaze plan for real SMS | Write the plugin's `sendOTP` callback against your SMS provider |
 | **Works without Firebase** | No — requires Firebase project | Yes |
 | **Best for** | Apps already on Firebase, or wanting Google-managed SMS | Apps that need full control over SMS, or want no Firebase dependency |
 
@@ -630,9 +632,9 @@ The issuer value is exported as `FIREBASE_ACCOUNT_ISSUER` from `better-auth-fire
 
 ## Frequently Asked Questions
 
-### How do I add phone authentication to Better Auth without Twilio?
+### How do I add phone authentication (OTP) to Better Auth without Twilio?
 
-Use `better-auth-firebase-auth`. Enable Phone Authentication in your Firebase Console, then call `authClient.signInWithPhone({ idToken })` after the user confirms the Firebase SMS OTP on the client. The plugin verifies the Firebase ID token and creates the Better Auth session. No Twilio account or SMS provider configuration is needed.
+Use `better-auth-firebase-auth`. Enable Phone Authentication in your Firebase Console, then call `authClient.signInWithPhone({ idToken })` after the user confirms the Firebase SMS OTP on the client. The plugin verifies the Firebase ID token and creates the Better Auth session. No Twilio account or SMS provider configuration is needed. Real SMS needs Firebase's Blaze plan, which bills them per message after the first 10 a day.
 
 ### How do I use Firebase Phone Auth with Better Auth sessions?
 
