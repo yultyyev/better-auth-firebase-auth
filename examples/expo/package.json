@@ -16,7 +16,7 @@
     "@react-native-firebase/auth": "^27.2.0",
     "better-auth": "^1.7.29",
     "better-auth-firebase-auth": "file:../..",
-    "better-auth-firestore": "^1.3.4",
+    "better-auth-firestore": "^1.3.5",
     "expo": "~58.1.0",
     "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.16",
