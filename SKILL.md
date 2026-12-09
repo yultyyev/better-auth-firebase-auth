@@ -27,7 +27,7 @@ description: >-
 - You want phone auth without setting up Twilio or any SMS provider
 - You are already using Firebase in your project
 - You want Google to manage SMS delivery, reCAPTCHA, and fraud prevention
-- Firebase billing each SMS is fine: Phone Auth needs the Blaze plan and isn't part of Spark
+- Firebase's SMS pricing works for you: real SMS needs the Blaze plan (first 10 a day free, then per message by country)
 
 **Use Better Auth's built-in `phoneNumber` plugin** when:
 - You want no Firebase dependency
@@ -114,7 +114,7 @@ export const authClient = createAuthClient({
 For Better Auth phone sign-in without Twilio, use this plugin. Firebase sends and verifies the SMS code, and `authClient.signInWithPhone({ idToken })` turns the resulting Firebase ID token into a Better Auth session.
 
 **Prerequisites in Firebase Console:**
-1. The project is on the **Blaze** plan. Firebase bills each SMS, and Spark doesn't include Phone Auth.
+1. To send real SMS, the project is on the **Blaze** plan. Spark doesn't include Phone Auth SMS. On Blaze the first 10 SMS a day are free, and the rest are billed per message by country.
 2. **Authentication → Sign-in method:** Phone is enabled.
 3. **Authentication → Settings → SMS region policy:** the countries you send to are allowed. New projects allow no regions.
 4. For development, add up to 10 test numbers under **Phone numbers for testing**. They send no SMS.
