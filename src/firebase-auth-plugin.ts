@@ -689,7 +689,39 @@ export const firebaseAuthPlugin = (
 		getPhoneUserFallbackEmail = ({ uid }) => `${uid}@firebase.local`,
 	} = options;
 
-	const adminAuth = firebaseAdminAuth || getAuth();
+	const adminAuth: FirebaseUserLookup &
+		Pick<ReturnType<typeof getAuth>, "verifyIdToken"> =
+		firebaseAdminAuth || getAuth();
+
+	const verifyFirebaseIdToken = async (
+		ctx: Pick<GenericEndpointContext, "context">,
+		idToken: string,
+		checkRevocation: boolean,
+	): Promise<DecodedToken> => {
+		try {
+			const decodedToken = await adminAuth.verifyIdToken(
+				idToken,
+				checkRevocation,
+			);
+			// Firebase Admin checks the user in the project or tenant it is scoped to.
+			if (
+				checkRevocation &&
+				(decodedToken.firebase?.tenant ?? null) !== (adminAuth.tenantId ?? null)
+			) {
+				throw new Error(
+					"Firebase Admin cannot check revocation for a token outside its tenant scope. Pass a Firebase Admin instance scoped to the token's tenant or set checkRevoked: false.",
+				);
+			}
+			return decodedToken;
+		} catch (error) {
+			throw firebaseAPIError(
+				ctx,
+				error,
+				"UNAUTHORIZED",
+				"Firebase token verification failed",
+			);
+		}
+	};
 
 	const endpoints: BetterAuthPlugin["endpoints"] = {};
 
@@ -708,17 +740,11 @@ export const firebaseAuthPlugin = (
 					});
 				}
 
-				let decodedToken: DecodedToken;
-				try {
-					decodedToken = await adminAuth.verifyIdToken(idToken, checkRevoked);
-				} catch (error) {
-					throw firebaseAPIError(
-						ctx,
-						error,
-						"UNAUTHORIZED",
-						"Firebase token verification failed",
-					);
-				}
+				const decodedToken = await verifyFirebaseIdToken(
+					ctx,
+					idToken,
+					checkRevoked,
+				);
 
 				const result = await createOrUpdateUser(
 					ctx,
@@ -785,22 +811,13 @@ export const firebaseAuthPlugin = (
 					}
 				}
 
-				let decodedToken: DecodedToken;
-				try {
-					// A token the server just minted can't be revoked yet, and
-					// Firebase's password sign-in already refuses disabled users.
-					decodedToken = await adminAuth.verifyIdToken(
-						idToken,
-						useClientSideTokens && checkRevoked,
-					);
-				} catch (error) {
-					throw firebaseAPIError(
-						ctx,
-						error,
-						"UNAUTHORIZED",
-						"Firebase token verification failed",
-					);
-				}
+				// Check revocation only for client-supplied tokens. Firebase's
+				// password sign-in already refuses disabled users.
+				const decodedToken = await verifyFirebaseIdToken(
+					ctx,
+					idToken,
+					useClientSideTokens && checkRevoked,
+				);
 
 				const result = await createOrUpdateUser(
 					ctx,
@@ -826,17 +843,11 @@ export const firebaseAuthPlugin = (
 					});
 				}
 
-				let decodedToken: DecodedToken;
-				try {
-					decodedToken = await adminAuth.verifyIdToken(idToken, checkRevoked);
-				} catch (error) {
-					throw firebaseAPIError(
-						ctx,
-						error,
-						"UNAUTHORIZED",
-						"Firebase token verification failed",
-					);
-				}
+				const decodedToken = await verifyFirebaseIdToken(
+					ctx,
+					idToken,
+					checkRevoked,
+				);
 
 				if (!decodedToken.phone_number) {
 					throw new APIError("BAD_REQUEST", {

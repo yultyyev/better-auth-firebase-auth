@@ -8,6 +8,7 @@ import {
 	signInWithEmailAndPassword,
 	verifyPasswordResetCode,
 } from "firebase/auth";
+import type { Auth } from "firebase-admin/auth";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	backfillAccountIssuers,
@@ -2144,12 +2145,13 @@ describe("integration: firebaseAuthPlugin with betterAuth", async () => {
 			"/firebase-auth/sign-in-with-phone",
 		];
 		const phoneToken = { ...mockDecodedToken, phone_number: "+15555550100" };
+		const tenantToken = { ...phoneToken, firebase: { tenant: "tenant-a" } };
 
 		/**
 		 * Firebase Admin as it behaves for a revoked token, or one of a disabled
 		 * user: verifyIdToken accepts it unless asked to check revocation.
 		 */
-		const refuseWhenCheckingRevocation = (code: string) => {
+		const refuseWhenCheckingRevocation = (code: string, token = phoneToken) => {
 			const error = Object.assign(
 				new Error(`Firebase refused the token (${code}).`),
 				{ code },
@@ -2159,7 +2161,7 @@ describe("integration: firebaseAuthPlugin with betterAuth", async () => {
 					if (checkRevoked) {
 						throw error;
 					}
-					return phoneToken;
+					return token;
 				},
 			);
 			return error;
@@ -2200,9 +2202,73 @@ describe("integration: firebaseAuthPlugin with betterAuth", async () => {
 		);
 
 		it.each(CLIENT_TOKEN_PATHS)(
-			"should skip the revocation check from %s when checkRevoked is false",
+			"should refuse a tenant token from %s with a project-level Admin instance",
 			async (path) => {
-				refuseWhenCheckingRevocation("auth/id-token-revoked");
+				// The SDK can accept the token after finding an active project user
+				// with the same UID as the tenant user.
+				mockAdminAuth.verifyIdToken.mockResolvedValue(tenantToken);
+				const log = vi.fn();
+				const { client, auth } = await instanceLoggingTo(log);
+
+				const res = await client.$fetch(path, {
+					method: "POST",
+					body: { idToken: "tenant-token" },
+				});
+
+				expect(mockAdminAuth.verifyIdToken).toHaveBeenCalledExactlyOnceWith(
+					"tenant-token",
+					true,
+				);
+				expect(res.error).toMatchObject({
+					status: 401,
+					message: "Firebase token verification failed",
+				});
+				expect(setSessionCookie).not.toHaveBeenCalled();
+				const { internalAdapter } = await auth.$context;
+				expect(
+					await internalAdapter.findUserByEmail(tenantToken.email),
+				).toBeNull();
+				expect(log).toHaveBeenCalledWith(
+					"error",
+					"[better-auth-firebase-auth] Firebase token verification failed",
+					expect.objectContaining({
+						message: expect.stringContaining(
+							"Pass a Firebase Admin instance scoped to the token's tenant or set checkRevoked: false.",
+						),
+					}),
+				);
+			},
+		);
+
+		it.each(CLIENT_TOKEN_PATHS)(
+			"should accept a tenant token from %s with a matching Admin instance",
+			async (path) => {
+				mockAdminAuth.verifyIdToken.mockResolvedValue(tenantToken);
+				const { client } = await instanceLoggingTo(vi.fn(), {
+					firebaseAdminAuth: {
+						...mockAdminAuth,
+						tenantId: tenantToken.firebase.tenant,
+					} as Auth,
+				});
+
+				const res = await client.$fetch(path, {
+					method: "POST",
+					body: { idToken: "tenant-token" },
+				});
+
+				expect(mockAdminAuth.verifyIdToken).toHaveBeenCalledExactlyOnceWith(
+					"tenant-token",
+					true,
+				);
+				expect(res.error).toBeNull();
+				expect(setSessionCookie).toHaveBeenCalledOnce();
+			},
+		);
+
+		it.each(CLIENT_TOKEN_PATHS)(
+			"should accept a tenant token from %s with project-level Admin when checkRevoked is false",
+			async (path) => {
+				refuseWhenCheckingRevocation("auth/id-token-revoked", tenantToken);
 				const { client } = await instanceLoggingTo(vi.fn(), {
 					checkRevoked: false,
 				});
@@ -2223,14 +2289,14 @@ describe("integration: firebaseAuthPlugin with betterAuth", async () => {
 
 		// The server mints these tokens itself a moment before verifying them, so
 		// they can't be revoked yet, and Firebase's password sign-in already
-		// refuses disabled users. Checking would only cost a backend call.
+		// refuses disabled users. They skip the revocation and tenant-scope checks.
 		it.each([
 			["/firebase-auth/sign-in-with-email", { useClientSideTokens: false }],
 			["/sign-in/email", { overrideEmailPasswordFlow: true }],
 		] as const)(
 			"should not spend a revocation check on the token the server mints for %s",
 			async (path, options) => {
-				refuseWhenCheckingRevocation("auth/id-token-revoked");
+				refuseWhenCheckingRevocation("auth/id-token-revoked", tenantToken);
 				vi.mocked(signInWithEmailAndPassword).mockResolvedValueOnce({
 					user: { getIdToken: vi.fn().mockResolvedValue("minted-token") },
 				} as any);

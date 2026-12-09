@@ -518,7 +518,7 @@ Things to know:
 | `firebaseAdminAuth` | `Auth` | `getAuth()` | Firebase Admin Auth instance. |
 | `firebaseConfig` | `FirebaseOptions` | — | Required for server-side mode, password reset, and `overrideEmailPasswordFlow`. |
 | `sessionExpiresInDays` | `number` | `7` | Better Auth session lifetime. |
-| `checkRevoked` | `boolean` | `true` | Refuse an ID token the client sends if Firebase revoked it or its user is disabled (one Firebase Auth call per sign-in; see [Revoked tokens](#revoked-tokens-and-disabled-users)). |
+| `checkRevoked` | `boolean` | `true` | Check client-supplied ID tokens for revocation and disabled users. Requires user-read access and a matching tenant scope. See [Revoked tokens](#revoked-tokens-and-disabled-users). |
 | `passwordResetUrl` | `string` | — | Custom URL Firebase appends the reset code to. |
 | `getPhoneUserFallbackEmail` | `({ uid, phoneNumber }) => string` | `${uid}@firebase.local` | Generate a stable synthetic email for phone-only users. |
 | `migrationChecks` | `boolean` | `true` | Warn at startup while Firebase account rows still lack the `issuer` that Better Auth 1.7.0 – 1.7.2 require (two `count` reads per process; skipped on 1.5 – 1.6 and 1.7.3+). |
@@ -537,9 +537,11 @@ This plugin's account rows are keyed by the providerId `firebase`, or on Better 
 
 ### Revoked tokens and disabled users
 
-Firebase Admin's `verifyIdToken` accepts an ID token until it expires, up to an hour, even after you revoke the user's tokens with `revokeRefreshTokens` or disable the user. The plugin asks Firebase to check both for every ID token a client sends to `/firebase-auth/sign-in-with-google`, `/firebase-auth/sign-in-with-phone` and, in client-side token mode, `/firebase-auth/sign-in-with-email`, and refuses such a token with the same 401 as any other invalid token. The check is one Firebase Auth backend call per sign-in, and firebase-admin needs credentials that can read users (a service account, as in the setup above), and with Identity Platform tenants an Admin instance scoped to the token's tenant. Without them every sign-in fails with 401, and the server log names the Firebase error. Tokens the server mints itself, in server-side mode and with `overrideEmailPasswordFlow`, skip the check, since Firebase's password sign-in already refuses disabled users.
+Firebase Admin's `verifyIdToken` accepts an ID token until it expires, up to an hour, unless you ask it to check for revocation or a disabled user. The plugin enables these checks for ID tokens sent to `/firebase-auth/sign-in-with-google`, `/firebase-auth/sign-in-with-phone`, and `/firebase-auth/sign-in-with-email` in client-side token mode. The check adds one Firebase Auth backend call per sign-in and requires Admin credentials that can read users (`firebaseauth.users.get`, which the Firebase Authentication Viewer role grants). A refused token or a failed lookup returns `401` with `Firebase token verification failed`, and the server logs the reason.
 
-The check guards sign-in only. Better Auth sessions created before the revocation stay valid until they expire. To end them too, revoke the user's Better Auth sessions as well, for example with the admin plugin's `revokeUserSessions`. Set `checkRevoked: false` to skip the check, as earlier versions did.
+For Identity Platform tenants, pass a Firebase Admin instance scoped to the token's tenant. A tenant mismatch returns the same `401` even if Firebase Admin accepts the token. The public `firebaseAdminAuth` option is typed as `Auth`, so TypeScript callers passing `TenantAwareAuth` need a type assertion.
+
+Set `checkRevoked: false` to skip the plugin's revocation and tenant-scope checks. Tokens minted by the server in server-side token mode or through `overrideEmailPasswordFlow` already skip these checks. Better Auth sessions created before revocation stay valid until they expire. To end them sooner, revoke them through Better Auth, for example with the admin plugin's `revokeUserSessions`.
 
 ---
 
