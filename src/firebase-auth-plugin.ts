@@ -278,11 +278,8 @@ type FirebaseUserLookup = {
 	tenantId?: string | null;
 };
 
-/**
- * The claims of a Firebase ID token the plugin stored on an account row after
- * verifying it. They aren't verified again: the token has long expired.
- */
-const claimsOfStoredIdToken = (
+/** Decode a Firebase ID token's payload without verifying it. */
+const decodeIdTokenClaims = (
 	idToken: string | null | undefined,
 ): Record<string, unknown> | undefined => {
 	try {
@@ -327,7 +324,8 @@ const isEarlierAccountOfPhoneNumber = async (
 	}
 	const accounts = await internalAdapter.findAccounts(userId);
 	const isEarlierTokenOfNumber = (account: Account) => {
-		const claims = claimsOfStoredIdToken(account.idToken);
+		// These tokens were verified when stored and may have expired since.
+		const claims = decodeIdTokenClaims(account.idToken);
 		return (
 			account.providerId === FIREBASE_PROVIDER_ID &&
 			claims?.sub === account.accountId &&
@@ -693,24 +691,33 @@ export const firebaseAuthPlugin = (
 		Pick<ReturnType<typeof getAuth>, "verifyIdToken"> =
 		firebaseAdminAuth || getAuth();
 
+	const assertRevocationTenantScope = (tenant: unknown) => {
+		if ((tenant ?? null) !== (adminAuth.tenantId ?? null)) {
+			throw new Error(
+				"Firebase Admin cannot check revocation for a token outside its tenant scope. Pass a Firebase Admin instance scoped to the token's tenant or set checkRevoked: false.",
+			);
+		}
+	};
+
 	const verifyFirebaseIdToken = async (
 		ctx: Pick<GenericEndpointContext, "context">,
 		idToken: string,
 		checkRevocation: boolean,
 	): Promise<DecodedToken> => {
 		try {
+			// Use unverified claims only to refuse a token before Firebase Admin
+			// looks up its user in the wrong project-level or tenant user store.
+			const claims = checkRevocation ? decodeIdTokenClaims(idToken) : undefined;
+			if (claims) {
+				const firebase = claims.firebase as { tenant?: unknown } | undefined;
+				assertRevocationTenantScope(firebase?.tenant);
+			}
 			const decodedToken = await adminAuth.verifyIdToken(
 				idToken,
 				checkRevocation,
 			);
-			// Firebase Admin checks the user in the project or tenant it is scoped to.
-			if (
-				checkRevocation &&
-				(decodedToken.firebase?.tenant ?? null) !== (adminAuth.tenantId ?? null)
-			) {
-				throw new Error(
-					"Firebase Admin cannot check revocation for a token outside its tenant scope. Pass a Firebase Admin instance scoped to the token's tenant or set checkRevoked: false.",
-				);
+			if (checkRevocation) {
+				assertRevocationTenantScope(decodedToken.firebase?.tenant);
 			}
 			return decodedToken;
 		} catch (error) {
