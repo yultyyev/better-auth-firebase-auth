@@ -91,7 +91,7 @@ importers:
     dependencies:
       '@better-auth/expo':
         specifier: ^1.7.29
-        version: 1.7.29(@better-auth/core@1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.20)(nanostores@1.5.5))(better-auth@1.7.30(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.17)(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(lightningcss@1.33.0)(terser@5.51.4))))(better-call@1.4.6(zod@4.6.7))(expo-constants@58.0.16(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.1))(typescript@6.0.3))(expo-linking@58.0.17(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(expo-network@58.0.6(expo@58.1.1)(react@19.3.1))(expo-secure-store@58.0.3(expo@58.1.1))
+        version: 1.7.29(@better-auth/core@1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.20)(nanostores@1.5.5))(better-auth@1.7.30(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.17)(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(lightningcss@1.33.0)(terser@5.51.4))))(better-call@1.4.6(zod@4.6.7))(expo-constants@58.0.16(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.1))(typescript@6.0.3))(expo-linking@58.0.17(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(expo-network@58.0.6(expo@58.1.1)(react@19.3.1))(expo-secure-store@58.0.4(expo@58.1.1))
       '@react-native-firebase/app':
         specifier: ^27.2.0
         version: 27.2.0(@types/react@19.3.3)(expo@58.1.1)(next@16.5.0(@babel/core@7.29.17)(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
@@ -127,7 +127,7 @@ importers:
         version: 58.0.6(expo@58.1.1)(react@19.3.1)
       expo-secure-store:
         specifier: ~58.0.3
-        version: 58.0.3(expo@58.1.1)
+        version: 58.0.4(expo@58.1.1)
       firebase-admin:
         specifier: ^14.5.1
         version: 14.5.1(@firebase/app-compat@0.5.22)(@firebase/app@0.16.6)
@@ -4434,8 +4434,8 @@ packages:
       expo: '*'
       react: '*'
 
-  expo-secure-store@58.0.3:
-    resolution: {integrity: sha512-RpubZfqJREEcwKbx3HFoWbtDd31t+yESMj7Ei5/mGQp5vViwUBzL4nUCZRLFyt+O690mT8We7dDtIUZeIk6LbQ==}
+  expo-secure-store@58.0.4:
+    resolution: {integrity: sha512-NOsccElIP6A/uVli0qLKgM4LJfvJgrz7fFgV72F1dAPgKnYDpiG5ppNK88k1MZxwb1DCDSKYKA+qMI4kxPPzMg==}
     peerDependencies:
       expo: '*'
 
@@ -7944,7 +7944,7 @@ snapshots:
       '@better-auth/core': 1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.20)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.2
 
-  '@better-auth/expo@1.7.29(@better-auth/core@1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.20)(nanostores@1.5.5))(better-auth@1.7.30(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.17)(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(lightningcss@1.33.0)(terser@5.51.4))))(better-call@1.4.6(zod@4.6.7))(expo-constants@58.0.16(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.1))(typescript@6.0.3))(expo-linking@58.0.17(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(expo-network@58.0.6(expo@58.1.1)(react@19.3.1))(expo-secure-store@58.0.3(expo@58.1.1))':
+  '@better-auth/expo@1.7.29(@better-auth/core@1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.20)(nanostores@1.5.5))(better-auth@1.7.30(@opentelemetry/api@1.9.1)(next@16.5.0(@babel/core@7.29.17)(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(vite@7.3.8(@types/node@24.19.5)(lightningcss@1.33.0)(terser@5.51.4))))(better-call@1.4.6(zod@4.6.7))(expo-constants@58.0.16(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.1))(typescript@6.0.3))(expo-linking@58.0.17(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(expo-network@58.0.6(expo@58.1.1)(react@19.3.1))(expo-secure-store@58.0.4(expo@58.1.1))':
     dependencies:
       '@better-auth/core': 1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.20)(nanostores@1.5.5)
       '@better-fetch/fetch': 1.3.3
@@ -7955,7 +7955,7 @@ snapshots:
       expo-constants: 58.0.16(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.1))(typescript@6.0.3)
       expo-linking: 58.0.17(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       expo-network: 58.0.6(expo@58.1.1)(react@19.3.1)
-      expo-secure-store: 58.0.3(expo@58.1.1)
+      expo-secure-store: 58.0.4(expo@58.1.1)
 
   '@better-auth/kysely-adapter@1.7.30(@better-auth/core@1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.20)(nanostores@1.5.5))(@better-auth/utils@0.5.2)(kysely@0.28.20)':
     dependencies:
@@ -12221,7 +12221,7 @@ snapshots:
       expo: 58.1.1(@babel/core@7.29.17)(@expo/dom-webview@58.0.2)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       react: 19.3.1
 
-  expo-secure-store@58.0.3(expo@58.1.1):
+  expo-secure-store@58.0.4(expo@58.1.1):
     dependencies:
       expo: 58.1.1(@babel/core@7.29.17)(@expo/dom-webview@58.0.2)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
 
